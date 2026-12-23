@@ -438,7 +438,6 @@
         <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-center space-y-2">
           <div id="lblShareTitle" class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Կիսվելու արդյունք</div>
           <pre id="sharePreview" class="font-mono text-sm leading-snug whitespace-pre-wrap select-all"></pre>
-          <div id="shareLegend" class="flex items-center justify-center gap-3 text-xs text-[var(--muted-foreground)] pt-1"></div>
         </div>
 
         <div class="flex gap-2">
@@ -962,7 +961,6 @@
       $('lblSolvedStreak').textContent = t.lblSolvedStreak;
       $('lblSolvedAcc').textContent = t.lblSolvedAcc;
       $('lblShareTitle').textContent = t.lblShareTitle;
-      $('shareLegend').innerHTML = t.legendHtml;
       $('copyBtnLabel').textContent = t.copyBtn;
       $('btnNativeShare').textContent = t.shareBtn;
       $('lblNextIn').textContent = t.lblNextIn;
@@ -1533,20 +1531,13 @@
       const t = L();
       const stats = computeStats();
       let cleanCells = 0, totalWhite = 0;
-      const lines = [];
       for (let r = 0; r < puz.rows; r++) {
-        let rowStr = '';
         for (let c = 0; c < puz.cols; c++) {
-          if (puz.grid[r][c] === null) {
-            rowStr += '⬛';
-          } else {
+          if (puz.grid[r][c] !== null) {
             totalWhite++;
-            if (pr.revealed[r][c]) rowStr += '🟦';
-            else if (pr.hadError[r][c]) rowStr += '🟨';
-            else { rowStr += '🟩'; cleanCells++; }
+            if (!pr.revealed[r][c] && !pr.hadError[r][c]) cleanCells++;
           }
         }
-        lines.push(rowStr);
       }
       const accuracy = totalWhite ? Math.round((cleanCells / totalWhite) * 100) : 100;
       const badge = pr.goldStar ? '⭐' : '✅';
@@ -1554,7 +1545,6 @@
       const text = [
         `ԽԱՉԲԱՌ · ${t.dailyLabel(puz.number)} (${formatShortDate(puz.date)})`,
         `⏱️ ${formatTime(pr.seconds)} ${badge}${streakStr}`,
-        ...lines,
         `https://xach.bar`,
       ].join('\n');
       return { text, accuracy };
