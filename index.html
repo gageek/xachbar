@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ԽԱՉԲԱՌ — The Daily Armenian Crossword</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121212'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='20' fill='%23ffffff'%3E%D4%BD%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8f7f4;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f3f1ec;
+      --border: #d8d5ce;
+      --card-border: #e7e4dd;
+      --foreground: #121212;
+      --muted-foreground: #5c5b57;
+      --placeholder: #8a8882;
+      --primary: #2e6fd9;
+      --primary-foreground: #ffffff;
+      --secondary: #eceae4;
+      --secondary-foreground: #1c1b18;
+      --accent: #f2d56e;
+      --link: #2e6fd9;
+      --success: #2f855a;
+      --warning: #b7791f;
+      --error: #c53030;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #121213;
+        --content: #1a1a1c;
+        --card: #1c1c1e;
+        --sidebar: #161618;
+        --border: #333338;
+        --card-border: #2a2a2f;
+        --foreground: #f2f1ed;
+        --muted-foreground: #a0a0a8;
+        --placeholder: #6e6e76;
+        --primary: #5b9bff;
+        --primary-foreground: #0d1117;
+        --secondary: #29292e;
+        --secondary-foreground: #ecebe6;
+        --accent: #d4a72c;
+        --link: #6ea8ff;
+        --success: #48bb78;
+        --warning: #ecc94b;
+        --error: #f56565;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overscroll-behavior: none;
+      font-family: 'Noto Sans Armenian', 'Mshtakan', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .font-editorial {
+      font-family: 'Noto Serif Armenian', 'Mshtakan', Georgia, 'Times New Roman', serif;
+    }
+    .hidden { display: none !important; }
+    #crosswordGrid { display: grid; }
+    #armenianKeyboard { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .cell-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: manipulation;
+      background: color-mix(in srgb, var(--card, #ffffff) 95%, var(--foreground, #121212));
+      color: var(--foreground, #121212);
+      transition: background-color 110ms ease, transform 80ms ease;
+      border-right: 1px solid var(--border, #d8d5ce);
+      border-bottom: 1px solid var(--border, #d8d5ce);
+      cursor: pointer;
+    }
+    .cell-btn.cell-black {
+      background: #09090b;
+      cursor: default;
+    }
+    .badge-primary {
+      background: var(--primary, #2e6fd9);
+      color: var(--primary-foreground, #ffffff);
+    }
+    .cell-btn.cell-word {
+      background: color-mix(in srgb, var(--primary, #2e6fd9) 18%, var(--card, #ffffff));
+    }
+    .cell-btn.cell-active {
+      background: color-mix(in srgb, var(--primary, #2e6fd9) 36%, var(--card, #ffffff));
+      box-shadow: inset 0 0 0 2px var(--primary, #2e6fd9);
+      z-index: 2;
+    }
+    .cell-btn.cell-solved-pop {
+      animation: cellPop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes cellPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); background: color-mix(in srgb, var(--success, #2f855a) 28%, var(--card, #ffffff)); }
+      100% { transform: scale(1); }
+    }
+    .cell-num {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      line-height: 1;
+      font-weight: 600;
+      color: var(--muted-foreground, #5c5b57);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .cell-letter {
+      font-weight: 700;
+      line-height: 1;
+      padding-top: 12%;
+      pointer-events: none;
+      letter-spacing: -0.02em;
+    }
+    .cell-letter.digraph {
+      letter-spacing: -0.06em;
+    }
+    .cell-letter.pencil {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--muted-foreground, #5c5b57);
+    }
+    .cell-letter.correct-checked {
+      color: var(--primary, #2e6fd9);
+    }
+    .cell-wrong::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      pointer-events: none;
+      background: linear-gradient(
+        to top left,
+        transparent calc(50% - 1.25px),
+        var(--error, #c53030) calc(50% - 1px),
+        var(--error, #c53030) calc(50% + 1px),
+        transparent calc(50% + 1.25px)
+      );
+      opacity: 0.85;
+    }
+    .cell-revealed::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 9px 9px 0;
+      border-color: transparent var(--error, #c53030) transparent transparent;
+      pointer-events: none;
+    }
+    .grid-frame {
+      border-top: 2px solid var(--foreground, #121212);
+      border-left: 2px solid var(--foreground, #121212);
+      border-right: 1px solid var(--foreground, #121212);
+      border-bottom: 1px solid var(--foreground, #121212);
+      box-shadow: 0 2px 12px color-mix(in srgb, var(--foreground, #121212) 10%, transparent);
+    }
+    .kb-key {
+      touch-action: manipulation;
+      user-select: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid var(--border, #d8d5ce);
+      background: var(--card, #ffffff);
+      color: var(--foreground, #121212);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 60ms ease, background-color 100ms ease;
+      box-shadow: 0 1px 0 var(--border, #d8d5ce);
+    }
+    .kb-key:active {
+      transform: scale(0.93);
+      background: color-mix(in srgb, var(--primary, #2e6fd9) 22%, var(--card, #ffffff));
+    }
+    .kb-key.kb-special {
+      background: var(--secondary, #eceae4);
+      color: var(--secondary-foreground, #1c1b18);
+    }
+    .clue-item {
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: background-color 100ms ease, border-color 100ms ease;
+    }
+    .clue-item.clue-active {
+      background: color-mix(in srgb, var(--primary, #2e6fd9) 16%, var(--card, #ffffff));
+      border-left-color: var(--primary, #2e6fd9);
+    }
+    .clue-item.clue-cross {
+      background: color-mix(in srgb, var(--primary, #2e6fd9) 7%, var(--card, #ffffff));
+      border-left-color: color-mix(in srgb, var(--primary, #2e6fd9) 45%, transparent);
+    }
+    .clue-item.clue-done {
+      opacity: 0.52;
+    }
+    .clue-item.clue-done .clue-text {
+      text-decoration: line-through;
+    }
+    /* Custom scrollbars */
+    .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: var(--border, #d8d5ce); border-radius: 99px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="appShell" class="flex flex-col w-full pb-3">
+
+    <!-- Top Editorial Masthead / Mobile Slim Bar -->
+    <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-20">
+      <div class="max-w-5xl mx-auto px-2.5 sm:px-4 h-12 md:h-14 flex items-center justify-between gap-2">
+        <!-- Brand + Daily Selector -->
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div class="flex items-baseline gap-1.5 min-w-0">
+            <h1 class="font-editorial text-lg sm:text-xl md:text-2xl font-bold tracking-tight leading-none truncate">ԽԱՉԲԱՌ</h1>
+            <span class="hidden sm:inline text-xs text-[var(--muted-foreground)] font-medium tracking-wide uppercase">Armenian Crossword</span>
+          </div>
+          <button id="btnArchive" type="button" class="flex items-center gap-1 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-semibold shrink-0 transition" title="Open Daily Archive">
+            <span id="hdrPuzzleNum">#14</span>
+            <span id="hdrPuzzleDate" class="hidden sm:inline text-[var(--muted-foreground)] font-normal">· Dec 21</span>
+            <span id="hdrSolvedBadge" class="hidden"></span>
+            <svg class="w-3 h-3 text-[var(--muted-foreground)]" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+          </button>
+          <span id="hdrSizeBadge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">5×5 Mini</span>
+        </div>
+
+        <!-- Center/Right Controls -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <!-- Timer + Pause -->
+          <button id="btnPause" type="button" class="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-[var(--secondary)] text-xs font-mono tabular-nums font-semibold" title="Pause / Resume Timer">
+            <span id="timerDisplay">0:00</span>
+            <svg id="iconPause" class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 20 20" fill="currentColor"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+          </button>
+
+          <!-- Pencil Mode -->
+          <button id="btnPencil" type="button" class="p-1.5 sm:px-2 sm:py-1 rounded-md border border-transparent hover:bg-[var(--secondary)] text-xs font-medium flex items-center gap-1 transition" title="Pencil Mode (tentative letters)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            <span class="hidden lg:inline">Pencil</span>
+          </button>
+
+          <!-- Clue Language Toggle (desktop inline, mobile also accessible) -->
+          <button id="btnLang" type="button" class="hidden sm:flex items-center px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-semibold transition" title="Switch clue language (Armenian / English / Both)">
+            ՀԱՅ
+          </button>
+
+          <!-- Tools Menu (Check / Reveal / Clear / Autocheck) -->
+          <div class="relative">
+            <button id="btnTools" type="button" class="p-1.5 sm:px-2.5 sm:py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-semibold flex items-center gap-1 transition" title="Check & Reveal Tools">
+              <span class="hidden sm:inline">Check</span>
+              <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </button>
+            <div id="toolsDropdown" class="hidden absolute right-0 mt-1.5 w-52 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-xl py-1.5 z-50 text-xs">
+              <div class="px-3 py-1 text-[var(--muted-foreground)] font-semibold uppercase tracking-wider">Check</div>
+              <button data-tool="check-square" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex justify-between"><span>Check Square</span><span class="text-[var(--muted-foreground)]">1 cell</span></button>
+              <button data-tool="check-word" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex justify-between"><span>Check Word</span><span class="text-[var(--muted-foreground)]">Current</span></button>
+              <button data-tool="check-puzzle" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex justify-between"><span>Check Puzzle</span><span class="text-[var(--muted-foreground)]">All</span></button>
+              <button data-tool="toggle-autocheck" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex items-center justify-between">
+                <span>Autocheck</span>
+                <span id="autocheckPill" class="px-1.5 py-0.5 rounded text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">OFF</span>
+              </button>
+              <div class="my-1 border-t border-[var(--border)]"></div>
+              <div class="px-3 py-1 text-[var(--muted-foreground)] font-semibold uppercase tracking-wider">Reveal</div>
+              <button data-tool="reveal-square" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)]">Reveal Square</button>
+              <button data-tool="reveal-word" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)]">Reveal Word</button>
+              <button data-tool="reveal-puzzle" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] text-[var(--error)]">Reveal Puzzle</button>
+              <div class="my-1 border-t border-[var(--border)]"></div>
+              <button data-tool="toggle-lang" class="sm:hidden w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex justify-between"><span>Clue Language</span><span id="menuLangVal" class="font-semibold">ՀԱՅ</span></button>
+              <button data-tool="toggle-phonetic" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex items-center justify-between">
+                <span>Phonetic Typing</span>
+                <span id="phoneticPill" class="px-1.5 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">ON</span>
+              </button>
+              <button data-tool="clear-puzzle" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] text-[var(--error)]">Reset Puzzle</button>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <button id="btnStats" type="button" class="p-1.5 rounded-md hover:bg-[var(--secondary)] transition" title="Your Statistics & Streaks">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          </button>
+
+          <!-- Help / Sources -->
+          <button id="btnHelp" type="button" class="p-1.5 rounded-md hover:bg-[var(--secondary)] transition" title="How to Play & Dictionary Sources">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status / Toast Banner (e.g., "Almost there!" or solved quick-reopen bar) -->
+    <div id="statusBanner" class="hidden shrink-0 border-b border-[var(--border)] bg-[var(--card)]">
+      <div class="max-w-5xl mx-auto px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+        <span id="statusBannerText" class="font-medium"></span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="statusBannerAction" type="button" class="hidden px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Share Result</button>
+          <button id="statusBannerClose" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Workspace: Mobile Full-Width Compact Stack | Desktop 2-Column Editorial Layout -->
+    <main class="flex flex-col md:flex-row md:max-w-5xl md:w-full md:mx-auto md:px-4 md:py-4 md:gap-6">
+
+      <!-- Left Column (Grid + Desktop Active Clue + Keyboard) -->
+      <section class="flex flex-col items-center w-full md:w-[440px] md:flex-none">
+
+        <!-- Desktop Active Clue Banner (hidden on mobile; mobile pins it above keyboard) -->
+        <div id="desktopClueBar" class="hidden md:flex w-full items-center gap-2.5 px-3.5 py-2.5 mb-3 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer select-none" title="Click to switch Across / Down">
+          <span id="deskClueNum" class="badge-primary shrink-0 px-2 py-0.5 rounded font-bold text-xs tabular-nums">1A</span>
+          <div class="min-w-0 flex-1">
+            <div id="deskCluePrimary" class="text-sm font-semibold leading-snug"></div>
+            <div id="deskClueSecondary" class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5 hidden"></div>
+          </div>
+          <span id="deskClueLen" class="shrink-0 text-xs font-mono text-[var(--muted-foreground)]">(3)</span>
+        </div>
+
+        <!-- Centered Full-Width Crossword Grid Container -->
+        <div id="gridStage" class="w-full flex flex-col items-center justify-center px-1 py-2 md:p-0 relative">
+          <!-- Puzzle Meta Subtitle on Desktop -->
+          <div class="hidden md:flex w-full items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
+            <span id="deskTitleLine" class="font-medium truncate"></span>
+            <span id="deskProgressText" class="tabular-nums font-mono">0%</span>
+          </div>
+
+          <div class="relative flex items-center justify-center w-full">
+            <div id="crosswordGrid" class="grid-frame grid" role="grid" aria-label="Armenian Crossword Grid"></div>
+
+            <!-- Pause Overlay (NYT style: hides grid when paused) -->
+            <div id="pauseOverlay" class="hidden absolute inset-0 bg-[var(--card)] border border-[var(--border)] flex flex-col items-center justify-center gap-3 z-10 p-4 text-center">
+              <div class="font-editorial text-xl font-bold">Game Paused</div>
+              <p class="text-xs text-[var(--muted-foreground)] max-w-[220px]">Your timer is paused. Ready to jump back in?</p>
+              <button id="btnResumeOverlay" type="button" class="badge-primary px-5 py-2 rounded-full text-xs font-bold shadow">Resume</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Pinned NYT Active Clue Bar (directly above keyboard!) -->
+        <div id="mobileClueBar" class="md:hidden shrink-0 w-full bg-[var(--card)] border-t border-b border-[var(--border)] flex items-stretch min-h-[50px]">
+          <button id="mobPrevClue" type="button" class="w-9 shrink-0 flex items-center justify-center text-[var(--muted-foreground)] active:bg-[var(--secondary)]" aria-label="Previous clue">
+            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd"/></svg>
+          </button>
+          <div id="mobClueTap" class="flex-1 min-w-0 py-1.5 px-1 flex items-center gap-2 cursor-pointer select-none">
+            <span id="mobClueNum" class="badge-primary shrink-0 px-1.5 py-0.5 rounded text-xs font-bold tabular-nums">1A</span>
+            <div class="min-w-0 flex-1">
+              <div id="mobClueText" class="text-xs font-semibold leading-tight line-clamp-2"></div>
+              <div id="mobClueSub" class="text-xs text-[var(--muted-foreground)] leading-tight line-clamp-1 hidden"></div>
+            </div>
+          </div>
+          <button id="mobLangBtn" type="button" class="px-2 shrink-0 text-xs font-bold text-[var(--primary)] active:bg-[var(--secondary)]" title="Switch clue language">ՀԱՅ</button>
+          <button id="mobCluesSheetBtn" type="button" class="w-9 shrink-0 flex items-center justify-center text-[var(--muted-foreground)] active:bg-[var(--secondary)]" title="All Clues" aria-label="Show all clues">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+          <button id="mobNextClue" type="button" class="w-9 shrink-0 flex items-center justify-center text-[var(--muted-foreground)] active:bg-[var(--secondary)]" aria-label="Next clue">
+            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/></svg>
+          </button>
+        </div>
+
+        <!-- Standard Armenian Phonetic Keyboard (4x10 BARDL-style layout) -->
+        <div id="keyboardWrap" class="shrink-0 w-full bg-[var(--background)] px-1 pt-1.5 pb-2 md:px-0 md:pt-3 md:pb-0">
+          <div class="hidden md:flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
+            <span>Standard Armenian Phonetic <span class="opacity-75">(ՈՒ &amp; ԵՎ = 1 square)</span></span>
+            <button id="btnTogglePhoneticBar" type="button" class="underline hover:text-[var(--foreground)]">Phonetic Typing: ON</button>
+          </div>
+          <div id="armenianKeyboard" class="grid grid-cols-10 gap-[3px] sm:gap-1.5 w-full"></div>
+        </div>
+      </section>
+
+      <!-- Right Column (Desktop Side-by-Side Clues Lists) -->
+      <aside class="hidden md:grid md:flex-1 md:grid-cols-2 md:gap-4 md:min-w-0">
+        <!-- Across -->
+        <div class="flex flex-col rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden max-h-[600px]">
+          <div class="px-3.5 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider">Across · Հորիզոնական</h2>
+            <span id="acrossCount" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+          </div>
+          <div id="acrossList" class="flex-1 overflow-y-auto thin-scroll divide-y divide-[var(--card-border)]"></div>
+        </div>
+
+        <!-- Down -->
+        <div class="flex flex-col rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden max-h-[600px]">
+          <div class="px-3.5 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider">Down · Ուղղահայաց</h2>
+            <span id="downCount" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+          </div>
+          <div id="downList" class="flex-1 overflow-y-auto thin-scroll divide-y divide-[var(--card-border)]"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Mobile All-Clues Bottom Sheet -->
+  <div id="cluesSheetModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end md:items-center justify-center">
+    <div class="w-full max-w-lg max-h-[82dvh] rounded-t-2xl md:rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button id="sheetTabAcross" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Across</button>
+          <button id="sheetTabDown" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]">Down</button>
+        </div>
+        <button data-close-modal="cluesSheetModal" type="button" class="p-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div id="sheetCluesBody" class="flex-1 overflow-y-auto thin-scroll divide-y divide-[var(--card-border)]"></div>
+    </div>
+  </div>
+
+  <!-- Daily Archive Modal -->
+  <div id="archiveModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg max-h-[88dvh] rounded-t-2xl sm:rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
+        <div>
+          <h2 class="font-editorial text-lg font-bold leading-tight">Daily Archive · Օրվա արխիվ</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">One new puzzle every day · Next in <span id="archiveCountdown" class="font-mono font-semibold">--:--:--</span></p>
+        </div>
+        <button data-close-modal="archiveModal" type="button" class="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div id="archiveList" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div id="statsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md max-h-[90dvh] rounded-t-2xl sm:rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
+        <h2 class="font-editorial text-lg font-bold">Your Statistics · Վիճակագրություն</h2>
+        <button data-close-modal="statsModal" type="button" class="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div id="statsBody" class="p-4 overflow-y-auto thin-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Solved & Wordle-Style Share Modal -->
+  <div id="solvedModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md max-h-[92dvh] rounded-t-2xl sm:rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="solvedStarIcon" class="text-xl">⭐</span>
+          <div>
+            <h2 id="solvedHeading" class="font-editorial text-lg font-bold leading-tight">Շնորհավորում ենք!</h2>
+            <p id="solvedSubheading" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+        </div>
+        <button data-close-modal="solvedModal" type="button" class="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto thin-scroll space-y-4">
+        <!-- Quick Metrics -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div id="solvedTimeVal" class="text-lg font-bold font-mono tabular-nums">0:00</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Solve Time</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div id="solvedStreakVal" class="text-lg font-bold font-mono tabular-nums">1</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Streak 🔥</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div id="solvedAccuracyVal" class="text-lg font-bold font-mono tabular-nums">100%</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Clean Cells</div>
+          </div>
+        </div>
+
+        <!-- Wordle-Style Share Card Preview -->
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-center space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Shareable Result</div>
+          <pre id="sharePreview" class="font-mono text-sm leading-snug whitespace-pre-wrap select-all"></pre>
+          <div class="flex items-center justify-center gap-3 text-xs text-[var(--muted-foreground)] pt-1">
+            <span>🟩 Clean</span>
+            <span>🟨 Checked</span>
+            <span>🟦 Revealed</span>
+          </div>
+        </div>
+
+        <!-- Share / Copy Buttons -->
+        <div class="flex gap-2">
+          <button id="btnCopyShare" type="button" class="flex-1 py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold flex items-center justify-center gap-1.5 shadow transition active:scale-[0.98]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copyBtnLabel">Copy Result</span>
+          </button>
+          <button id="btnNativeShare" type="button" class="hidden py-2.5 px-4 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-bold">Share</button>
+        </div>
+
+        <!-- Countdown + Archive Jump -->
+        <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+          <span class="text-[var(--muted-foreground)]">Next daily puzzle in <strong id="solvedCountdown" class="font-mono text-[var(--foreground)]">--:--:--</strong></span>
+          <button id="btnSolvedOpenArchive" type="button" class="font-semibold text-[var(--primary)] underline">Play Archive</button>
+        </div>
+
+        <!-- Word & Source Review -->
+        <details class="rounded-lg border border-[var(--border)] bg-[var(--background)]">
+          <summary class="px-3 py-2 text-xs font-semibold cursor-pointer select-none">Review Answers &amp; Dictionary Sources</summary>
+          <div id="solvedWordsReview" class="px-3 pb-3 pt-1 space-y-1.5 text-xs border-t border-[var(--border)]"></div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Reputable Sources Modal -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg max-h-[88dvh] rounded-t-2xl sm:rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
+        <h2 class="font-editorial text-lg font-bold">How to Play &amp; Sources</h2>
+        <button data-close-modal="helpModal" type="button" class="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto thin-scroll space-y-4 text-xs leading-relaxed">
+        <div>
+          <h3 class="font-bold text-sm mb-1">Daily Schedule</h3>
+          <p class="text-[var(--muted-foreground)]">A new puzzle unlocks every day at midnight: crisp <strong>5×5 Minis</strong> Monday–Friday, and expanded <strong>7×7 Weekend Editions</strong> Saturday–Sunday. Solve without Check or Reveal to earn a <strong>Gold Star ⭐</strong>.</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-sm mb-1">Armenian Crossword Orthography (39 Letters)</h3>
+          <p class="text-[var(--muted-foreground)]">Following standard Modern Eastern Armenian crossword convention, the digraphs <strong>ՈՒ (ու)</strong> and <strong>ԵՎ (և)</strong> each occupy <strong>one single square</strong>. Use the dedicated <code>ՈՒ</code> and <code>ԵՎ</code> keys on the keyboard—or on a native Armenian OS keyboard, typing <code>ո</code> then <code>ւ</code> automatically merges into <code>ՈՒ</code>.</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-sm mb-1">Typing &amp; Shortcuts</h3>
+          <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+            <li>Tap a selected square (or press <kbd class="px-1 py-0.5 rounded bg-[var(--secondary)] font-mono">Space</kbd>) to flip <strong>Across ↔ Down</strong>.</li>
+            <li>Press <kbd class="px-1 py-0.5 rounded bg-[var(--secondary)] font-mono">Tab</kbd> / <kbd class="px-1 py-0.5 rounded bg-[var(--secondary)] font-mono">Enter</kbd> to jump to the next clue, or Arrow keys to navigate.</li>
+            <li><strong>Standard Armenian Phonetic Keyboard (like Բառդլ / BARDL):</strong> Uses the standard 4-row Armenian phonetic layout (<code>Է Թ Փ Ձ Ջ ԵՎ Ր Չ Ճ Ժ</code> / <code>Ք Ո Ե Ռ Տ Ը ՈՒ Ի Օ Պ</code> / <code>Ա Ս Դ Ֆ Գ Հ Յ Կ Լ Խ</code> / <code>Զ Ղ Ց Վ Բ Ն Մ Շ Ծ ⌫</code>). On desktop, both physical English keys mapped to Armenian Phonetic and native Armenian OS keyboards work directly.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-bold text-sm mb-1">Reputable Lexicographical &amp; Encyclopedic Sources</h3>
+          <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+            <li><strong>Eduard Aghayan</strong>, <em>Explanatory Dictionary of Modern Armenian</em> (Արդի հայերենի բացատրական բառարան, via Nayiri.com)</li>
+            <li><strong>Hrachia Acharian</strong>, <em>Armenian Etymological Dictionary</em> (Հայերեն արմատական բառարան)</li>
+            <li><strong>Wiktionary</strong>, Modern Armenian lexical entries &amp; peer-reviewed Armenian Swadesh lexicon</li>
+            <li><strong>Encyclopædia Britannica &amp; Wikipedia</strong> for verified Armenian geography, composers, literature, and cultural landmarks</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    // =========================================================================
+    // 1. VERIFIED DAILY PUZZLE DATASET (14 distinct puzzles, 117 verified words)
+    // =========================================================================
+    const SOURCE_FULL = {
+      AW:  "Eduard Aghayan Explanatory Dictionary; Wiktionary",
+      AWS: "Eduard Aghayan Explanatory Dictionary; Wiktionary Armenian Swadesh List",
+      BW:  "Encyclopædia Britannica; Wiktionary",
+      BWP: "Encyclopædia Britannica; Wikipedia",
+      BA:  "Encyclopædia Britannica; Eduard Aghayan Dictionary",
+    };
+
+    const RAW_DATA = {"puzzles":[{"id":"daily-2026-12-08","n":1,"d":"2026-12-08","th":"Օրվա խաչբառ · «Քաղցր»","te":"Tuesday Mini · Kaghtsr","df":"Easy","sz":"5×5 Mini","g":["Կ Ա Ք Ա Վ","Ր # Ա # Զ","Կ Ա Ղ Ի Ն","Ի # Ց # Ո","Ն Ո Ր Ի Ց"]},{"id":"daily-2026-12-09","n":2,"d":"2026-12-09","th":"Օրվա խաչբառ · «Մասիս»","te":"Wednesday Mini · Masis","df":"Medium","sz":"5×5 Mini","g":["Մ Ա Ս Ի Ս","Ե # Մ # Խ","Տ Ա Բ Ա Տ","Ր # ՈՒ # Ո","Ո Ս Կ Ո Ր"]},{"id":"daily-2026-12-10","n":3,"d":"2026-12-10","th":"Օրվա խաչբառ · «Գառնի»","te":"Thursday Mini · Garni","df":"Medium","sz":"5×5 Mini","g":["Ա Ս Տ Ղ #","Յ # Ա # Ֆ","Գ Ա Ռ Ն Ի","Ի # Ե # Լ","# Ա Ր Ա Մ"]},{"id":"daily-2026-12-11","n":4,"d":"2026-12-11","th":"Օրվա խաչբառ · «Տավուշ»","te":"Friday Mini · Tavush","df":"Challenging","sz":"5×5 Mini","g":["# Ե Լ Ա Կ","Ա # Ա # Ա","Տ Ա Վ ՈՒ Շ","Ա # Ա # Ի","Մ Ի Շ Տ #"]},{"id":"daily-2026-12-12","n":5,"d":"2026-12-12","th":"Շաբաթ՝ «Պահարան»","te":"Saturday 7×7 · Paharan","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ա Յ Գ # Խ Ա Շ","Մ # Ա # Ո # ՈՒ","Պ Ա Հ Ա Ր Ա Ն","# Պ # Ր # Յ #","Ն Ա Վ Ա Ս Տ Ի","Ա # Ե # Ե # Ն","Վ Ա Ր # Խ Ա Չ"]},{"id":"daily-2026-12-13","n":6,"d":"2026-12-13","th":"Կիրակի՝ «Կաղամբ»","te":"Sunday 7×7 · Kaghamb","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ձ Գ Տ ՈՒ Մ # #","ՈՒ # Ե # Ո # #","Կ Ա Ղ Ա Մ Բ #","# Յ # Զ # Ա #","# Լ Ե Գ Ե Ն Դ","# # Ր # Զ # Ա","# # Բ Ա Ր Ձ Ր"]},{"id":"daily-2026-12-14","n":7,"d":"2026-12-14","th":"Օրվա խաչբառ · «Նարեկ»","te":"Monday Mini · Narek","df":"Easy","sz":"5×5 Mini","g":["Գ Դ Ա Լ #","Ի # Պ # Ն","Ն Ա Ր Ե Կ","Ի # Ե # Ա","# Բ Լ ՈՒ Ր"]},{"id":"daily-2026-12-15","n":8,"d":"2026-12-15","th":"Օրվա խաչբառ · «Արաքս»","te":"Tuesday Mini · Araks","df":"Easy","sz":"5×5 Mini","g":["Ա Լ Ի Ք #","Զ # Մ # Ա","Ա Ր Ա Ք Ս","Տ # Ս # Ե","# Պ Տ ՈՒ Ղ"]},{"id":"daily-2026-12-16","n":9,"d":"2026-12-16","th":"Օրվա խաչբառ · «Ճակատ»","te":"Wednesday Mini · Chakat","df":"Medium","sz":"5×5 Mini","g":["# Ս Ե Ր Մ","Օ # Ր # Ի","Ճ Ա Կ Ա Տ","Ա # Ա # Ք","Ռ Ի Թ Մ #"]},{"id":"daily-2026-12-17","n":10,"d":"2026-12-17","th":"Օրվա խաչբառ · «Անտառ»","te":"Thursday Mini · Antar","df":"Medium","sz":"5×5 Mini","g":["Կ Ի Ն Ո #","Ր # Ե # Ա","Ա Ն Տ Ա Ռ","Կ # Ե # Ա","# Ե Լ Ա Կ"]},{"id":"daily-2026-12-18","n":11,"d":"2026-12-18","th":"Օրվա խաչբառ · «Մասուր»","te":"Friday Mini · Masur","df":"Challenging","sz":"5×5 Mini","g":["Խ ՈՒ Մ Բ #","Ե # Ա # Ա","Լ ՈՒ Ս Ի Ն","Ք # ՈՒ # ՈՒ","# Ո Ր Ո Շ"]},{"id":"daily-2026-12-19","n":12,"d":"2026-12-19","th":"Շաբաթ՝ «Մագաղաթ»","te":"Saturday 7×7 · Magaghat","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Կ Ե Ս # Հ Ա Յ","Ա # Ա # Ո # Ո","Մ Ա Գ Ա Ղ Ա Թ","# Յ # Ն # Պ #","Կ Ո Մ Ի Տ Ա Ս","Ո # Ա # Ղ # Ի","Վ Ի Զ # Ա Յ Ս"]},{"id":"daily-2026-12-20","n":13,"d":"2026-12-20","th":"Կիրակի՝ «Քանդակ»","te":"Sunday 7×7 · Kandak","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ե Ր Ա Շ Տ # #","Լ # Յ # Ղ # #","Ք Ա Ն Դ Ա Կ #","# Յ # Ե # Ո #","# Ծ Ա Ռ ՈՒ Ղ Ի","# # Յ # Ղ # Ն","# # Ո Չ Ի Ն Չ"]},{"id":"daily-2026-12-21","n":14,"d":"2026-12-21","th":"Օրվա խաչբառ · «Տատիկ»","te":"Monday Mini · Tatik","df":"Easy","sz":"5×5 Mini","g":["Հ Ա Մ # #","Ո Ր Ա Կ #","Տ Ա Տ Ի Կ","# Գ Ի Ն Ի","# # Տ Ո Ն"]}],"words":{"ԿԱՔԱՎ":["կաքավ","kakav","Highland partridge celebrated in Komitas's famous song","Լեռնային թռչուն՝ Կոմիտասի հայտնի երգի հերոսը","AW"],"ԿԱՂԻՆ":["կաղին","kaghin","Fruit of the oak tree (acorn)","Կաղնու ծառի պտուղը","AW"],"ՆՈՐԻՑ":["նորից","norits","Once more, again","Եվս մեկ անգամ՝ կրկին","AW"],"ԿՐԿԻՆ":["կրկին","krkin","A second time; over again","Երկրորդ անգամ՝ նորից","AW"],"ՔԱՂՑՐ":["քաղցր","kaghtsr","Tasting of honey or ripe apricot","Մեղրի կամ հասած ծիրանի համ ունեցող","AW"],"ՎԶՆՈՑ":["վզնոց","vznots","Jewelry worn around the neck","Վզին կրելու զարդ","AW"],"ՄԱՍԻՍ":["Մասիս","Masis","Traditional Armenian name for Greater Ararat","Մեծ Արարատի հայկական պատմական անվանումը","BWP"],"ՏԱԲԱՏ":["տաբատ","tabat","Garment worn on the lower body (trousers)","Մարմնի ստորին մասի հագուստ","AW"],"ՈՍԿՈՐ":["ոսկոր","oskor","Hard tissue that forms the skeleton","Կմախքը կազմող կարծր հյուսվածք","AWS"],"ՄԵՏՐՈ":["մետրո","metro","Yerevan's Karen Demirchyan underground railway","Երևանի Կարեն Դեմիրճյանի անվան ստորգետնյա երկաթուղին","AW"],"ՍՄԲՈՒԿ":["սմբուկ","smbuk","Purple vegetable roasted beside khorovats","Խորովածի կողքին կրակի վրա խորովվող մանուշակագույն բանջարեղեն","AW"],"ՍԽՏՈՐ":["սխտոր","skhtor","Pungent spice essential to khash","Խաշի անբաժանելի կծու համեմունքը","AW"],"ԱՍՏՂ":["աստղ","astgh","Shining celestial body in the night sky","Գիշերային երկնքում փայլող լուսատու","AWS"],"ԳԱՌՆԻ":["Գառնի","Garni","Kotayk site of Armenia's 1st-century pagan temple","Կոտայքի մարզի՝ 1-ին դարի հեթանոսական տաճարի վայրը","BWP"],"ԱՐԱՄ":["Արամ","Aram","First name of composer Khachaturian","Կոմպոզիտոր Խաչատրյանի անունը","BWP"],"ԱՅԳԻ":["այգի","aygi","Orchard or leafy park with trees and flowers","Ծառերով ու ծաղիկներով մշակված տարածք կամ զբոսայգի","AW"],"ՏԱՌԵՐ":["տառեր","tarer","The letters created by Mesrop Mashtots in 405 CE","Մեսրոպ Մաշտոցի՝ 405 թ․ ստեղծած գրերը","AW"],"ՖԻԼՄ":["ֆիլմ","film","Motion picture shown in a cinema","Կինոթատրոնում ցուցադրվող կինոնկար","AW"],"ԵԼԱԿ":["ելակ","elak","Fragrant red berry of early summer","Վաղ ամռան կարմիր բուրավետ հատապտուղ","AW"],"ՏԱՎՈՒՇ":["Տավուշ","Tavush","Forested northeastern province of Dilijan and Ijevan","Դիլիջանի և Իջևանի՝ անտառապատ հյուսիսարևելյան մարզը","BWP"],"ՄԻՇՏ":["միշտ","misht","At all times; forever","Ամեն ժամանակ՝ շարունակ","AW"],"ԼԱՎԱՇ":["լավաշ","lavash","Paper-thin UNESCO-listed Armenian flatbread baked in a tonir","Թոնրում թխվող, ՅՈՒՆԵՍԿՕ-ի ցանկում ներառված բարակ հայկական հաց","BW"],"ԿԱՇԻ":["կաշի","kashi","Tanned animal hide used for traditional boots","Մշակված կենդանական մաշկ՝ ավանդական կոշիկների համար","AWS"],"ԱՏԱՄ":["ատամ","atam","White enamel piece inside the mouth","Բերանի խոռոչում գտնվող սպիտակ ոսկրային գոյացություն","AWS"],"ԱՅԳ":["այգ","ayg","Dawn, the first light of morning","Արշալույս՝ առավոտի առաջին լույսը","AW"],"ԽԱՇ":["խաշ","khash","Traditional winter morning broth eaten with dry lavash","Չոր լավաշով ուտվող՝ ձմեռային առավոտյան հայկական ավանդական ուտեստ","BW"],"ՊԱՀԱՐԱՆ":["պահարան","paharan","Cabinet or wardrobe for storing books or clothes","Գրքեր կամ հագուստ պահելու կահույք","AW"],"ՆԱՎԱՍՏԻ":["նավաստի","navasti","Member of a ship's crew sailing the sea","Ծովով նավարկող նավի անձնակազմի անդամ","AW"],"ՎԱՐ":["վար","var","Downward direction; also tilling soil","Դեպի ներքև ուղղություն, նաև հողի մշակում","AW"],"ԽԱՉ":["խաչ","khach","Christian symbol carved onto medieval khachkars","Միջնադարյան խաչքարերի վրա քանդակված քրիստոնեական խորհրդանիշ","AW"],"ԱՄՊ":["ամպ","amp","Drifting mass of mist in the sky above Aragats","Արագածի վերևում՝ երկնքում լողացող գոլորշու կուտակում","AWS"],"ԳԱՀ":["գահ","gah","Ceremonial throne of a monarch","Թագավորական հանդիսավոր նստավայր","AW"],"ԽՈՐ":["խոր","khor","Deep—first word of «___ Virap» monastery","Մեծ խորություն ունեցող («___ Վիրապ» վանքի անվան առաջին բառը)","AW"],"ՇՈՒՆ":["շուն","shun","Loyal four-legged companion—such as the Armenian Gampr","Մարդու հավատարիմ չորքոտանի բարեկամը, օրինակ՝ հայկական գամփռը","AWS"],"ԱՊԱ":["ապա","apa","Afterwards, then","Հետո, այնուհետև","AW"],"ԱՐԱ":["Արա","Ara","Legendary king «___ the Handsome» of Armenian myth","«___ Գեղեցիկ»՝ հայկական հին ավանդազրույցի արքան","BWP"],"ԱՅՏ":["այտ","ayt","Side of the face (cheek)","Դեմքի կողմնային մասը","AW"],"ՆԱՎ":["նավ","nav","Water vessel—Noah's Ark was a legendary one","Ջրային փոխադրամիջոց, որպիսին էր Նոյի տապանը","AW"],"ՎԵՐ":["վեր","ver","Upward direction","Դեպի բարձր ուղղություն՝ վերև","AW"],"ՍԵԽ":["սեխ","sekh","Fragrant sweet golden summer melon","Ամառային բուրավետ, քաղցր ոսկեգույն պտուղ","AW"],"ԻՆՉ":["ինչ","inch","Question word asking about a thing ('what')","Առարկայի մասին հարցական բառ","AWS"],"ՁԳՏՈՒՄ":["ձգտում","dzgtum","Inner drive or ambition toward a goal","Նպատակին հասնելու ներքին ցանկություն և ջանք","AW"],"ԿԱՂԱՄԲ":["կաղամբ","kaghamb","Leafy vegetable used to wrap winter tolma","Ձմեռային տոլմա փաթաթելու տերևավոր բանջարեղեն","AW"],"ԼԵԳԵՆԴ":["լեգենդ","legend","Ancient tale handed down through generations","Սերնդեսերունդ փոխանցված հին ավանդություն","AW"],"ԲԱՐՁՐ":["բարձր","bardzr","Lofty in height, like Mount Ararat","Մեծ բարձրություն ունեցող՝ Արարատ լեռան պես","AW"],"ՁՈՒԿ":["ձուկ","dzuk","Aquatic creature—Sevan's ishkhan trout is a famed one","Ջրային կենդանի, որի հռչակավոր տեսակներից է Սևանի իշխանը","AWS"],"ՏԵՂ":["տեղ","tegh","Spot, site, or location","Վայր, տարածություն","AW"],"ՄՈՄ":["մոմ","mom","Beeswax taper lit inside a church","Եկեղեցում վառվող մեղրամոմե լույսի ձողիկ","AW"],"ԱՅԼ":["այլ","ayl","Different, another","Ուրիշ, տարբեր","AWS"],"ԱԶԳ":["ազգ","azg","People united by a shared language and culture","Ընդհանուր լեզվով ու մշակույթով միավորված ժողովուրդ","AW"],"ԲԱՆ":["բան","ban","Thing or matter («___ չկա» means 'no problem')","Առարկա կամ գործ («___ չկա» արտահայտության մեջ)","AW"],"ԵՐԲ":["երբ","erb","Question word asking about time ('when')","Ժամանակի մասին հարցական բառ","AWS"],"ԵԶՐ":["եզր","ezr","Outer edge or border","Ծայր, սահմանագիծ","AW"],"ԴԱՐ":["դար","dar","Span of one hundred years","Հարյուր տարվա ժամանակաշրջան՝ հարյուրամյակ","AW"],"ԳԴԱԼ":["գդալ","gdal","Utensil for eating matsun or spas soup","Մածուն կամ սպաս ուտելու սպասք","AW"],"ՆԱՐԵԿ":["Նարեկ","Narek","Grigor Narekatsi's famed medieval 'Book of Lamentations'","Գրիգոր Նարեկացու հռչակավոր միջնադարյան աղոթամատյանը","BWP"],"ԲԼՈՒՐ":["բլուր","blur","Gentle hill, like Tsitsernakaberd","Ոչ շատ բարձր բնական բարձունք՝ Ծիծեռնակաբերդի նման","AW"],"ԳԻՆԻ":["գինի","gini","Grape beverage whose oldest winery was found in Areni cave","Խաղողից պատրաստվող ըմպելիք, որի աշխարհի ամենահին գինեգործարանը գտնվել է Արենիի քարանձավում","AW"],"ԱՊՐԵԼ":["ապրել","aprel","To live and exist","Կյանք վարել՝ գոյություն ունենալ","AWS"],"ՆԿԱՐ":["նկար","nkar","Painted artwork, such as a Martiros Saryan canvas","Գեղարվեստական պատկեր՝ օրինակ Մարտիրոս Սարյանի կտավը","AW"],"ԱԼԻՔ":["ալիք","alik","Rolling ripple across Lake Sevan","Սևանա լճի մակերևույթով գլորվող ջրի տատանում","AW"],"ԱՐԱՔՍ":["Արաքս","Araks","Storied river flowing along Armenia's southern border","Հայաստանի հարավային սահմանով հոսող նշանավոր գետը","BWP"],"ՊՏՈՒՂ":["պտուղ","ptugh","Fruit ripening on an orchard tree","Այգու ծառի վրա հասունացող միրգ","AWS"],"ԱԶԱՏ":["ազատ","azat","Free and independent","Անկախ, ոչ կախյալ","AW"],"ԻՄԱՍՏ":["իմաստ","imast","Core meaning or significance","Բովանդակություն, նշանակություն","AW"],"ԱՍԵՂ":["ասեղ","asegh","Sharp metal tool used for sewing","Կարելու սուր մետաղյա գործիք","AW"],"ՍԵՐՄ":["սերմ","serm","Grain planted in soil to grow a plant","Հողում ցանվող բույսի բազմացման հատիկ","AWS"],"ՃԱԿԱՏ":["ճակատ","chakat","Upper part of the face (forehead); also a battlefront","Դեմքի վերին մասը, նաև ռազմաճակատ","AW"],"ՌԻԹՄ":["ռիթմ","ritm","Steady measured beat of a dhol drum","Դհոլի կամ երաժշտության չափավոր կրկնվող զարկը","AW"],"ԵՐԿԱԹ":["երկաթ","erkat","Strong metal forged by blacksmiths","Ամուր մետաղ՝ դարբինների հիմնական հումքը","AW"],"ՄԻՏՔ":["միտք","mitk","An idea or reflection","Գաղափար, խորհուրդ","AW"],"ՕՃԱՌ":["օճառ","ochar","Cleansing bar used for washing hands","Ձեռքերը լվանալու մաքրող միջոց","AW"],"ԿԻՆՈ":["կինո","kino","The art of film—think Sergei Parajanov's 'The Color of Pomegranates'","Ֆիլմերի արվեստը՝ ինչպես Սերգեյ Փարաջանովի «Նռան գույնը»","AW"],"ԱՆՏԱՌ":["անտառ","antar","Dense woodland, such as Dilijan National Park","Ծառերով խիտ ծածկված տարածք՝ օրինակ Դիլիջանի ազգային պարկը","AWS"],"ԿՐԱԿ":["կրակ","krak","Blazing flame leaped over during Trndez","Բոց և ջերմություն տվող այրում, որի վրայով թռչում են Տրնդեզին","AWS"],"ՆԵՏԵԼ":["նետել","netel","To toss or throw away","Ձեռքից հեռու գցել","AWS"],"ԱՌԱԿ":["առակ","arak","Short moral fable, like those of Mkhitar Gosh","Խրատական փոքրիկ պատմություն՝ Մխիթար Գոշի գործերի պես","AW"],"ԽՈՒՄԲ":["խումբ","khumb","Team, ensemble, or gathering of people","Միավորված մարդկանց խումբ կամ համույթ","AW"],"ԼՈՒՍԻՆ":["լուսին","lusin","Earth's natural satellite shining over Sevan at night","Երկրի բնական արբանյակը, որ գիշերը լուսավորում է Սևանը","AWS"],"ՈՐՈՇ":["որոշ","orosh","Certain or some (not all)","Մի քանի, ոչ բոլոր","AWS"],"ԽԵԼՔ":["խելք","khelk","Reason, intellect, and wit","Բանականություն, միտք","AW"],"ՄԱՍՈՒՐ":["մասուր","masur","Vitamin-rich red fruit of wild rose (rosehip)","Վայրի վարդի կարմիր վիտամինառատ պտուղը","AW"],"ԱՆՈՒՇ":["անուշ","anush","Sweet and pleasant; also Armen Tigranian's famed opera","Քաղցր, հաճելի՝ նաև Արմեն Տիգրանյանի հայտնի օպերան","AW"],"ԿԵՍ":["կես","kes","One of two equal halves (1/2)","Ամբողջի երկու հավասար մասերից մեկը","AW"],"ՀԱՅ":["հայ","hay","Member of the Armenian people","Հայաստանի հիմնական ժողովրդի ներկայացուցիչ","AW"],"ՄԱԳԱՂԱԹ":["մագաղաթ","magaghat","Parchment used for medieval Armenian manuscripts","Միջնադարյան հայկական ձեռագրերի գրության նյութը","AW"],"ԿՈՄԻՏԱՍ":["Կոմիտաս","Komitas","Vardapet who founded the Armenian national school of music","Հայ ազգային երաժշտական դպրոցի հիմնադիր վարդապետը","BWP"],"ՎԻԶ":["վիզ","viz","Part of the body connecting head to torso","Գլուխը իրանին միացնող մարմնի մասը","AWS"],"ԱՅՍ":["այս","ays","Demonstrative pronoun pointing to something nearby ('this')","Մոտիկ առարկա ցույց տվող դերանուն","AWS"],"ԿԱՄ":["կամ","kam","Conjunction expressing a choice ('or')","Ընտրություն ցույց տվող շաղկապ","AW"],"ՍԱԳ":["սագ","sag","Large swimming waterfowl bigger than a duck","Բադից խոշոր ջրլող թռչուն","AW"],"ՀՈՂ":["հող","hogh","Fertile top layer of the earth","Երկրի մակերևույթի բերրի շերտը","AWS"],"ՅՈԹ":["յոթ","yot","Number of days in a week (7)","Շաբաթվա օրերի քանակը (7)","AW"],"ԱՅՈ":["այո","ayo","Affirmative reply ('yes')","Հաստատական պատասխան","AW"],"ԱՆԻ":["Անի","Ani","Famed Bagratid capital known as the 'City of 1,001 Churches'","Բագրատունյաց հռչակավոր մայրաքաղաքը՝ «հազար ու մի եկեղեցիների քաղաքը»","BWP"],"ԿՈՎ":["կով","kov","Domestic dairy animal of highland pastures","Կաթ տվող ընտանի կենդանի","AW"],"ՄԱԶ":["մազ","maz","Fine strand growing on the head","Գլխի վրա աճող բարակ թելիկ","AWS"],"ՏՂԱ":["տղա","tgha","Male child or young man","Արական սեռի երեխա կամ պատանի","AW"],"ՍԻՍ":["Սիս","Sis","Traditional Armenian name for Little Ararat","Փոքր Արարատի պատմական հայկական անվանումը","BWP"],"ԵՐԱՇՏ":["երաշտ","erasht","Long dry, rainless hot spell","Երկարատև անանձրև շոգ եղանակ","AW"],"ՔԱՆԴԱԿ":["քանդակ","kandak","Three-dimensional sculpture carved from stone or metal","Քարից կամ մետաղից ստեղծված ծավալային արվեստի գործ","AW"],"ԾԱՌՈՒՂԻ":["ծառուղի","tsarughi","Path or boulevard lined with trees on both sides","Երկու կողմից ծառերով զարդարված ճանապարհ","AW"],"ՈՉԻՆՉ":["ոչինչ","vochinch","Nothing at all; also 'no worries!'","Ոչ մի բան, նաև՝ «հոգ չէ»","AW"],"ԵԼՔ":["ելք","elk","Way out or exit","Դուրս գալու տեղ","AW"],"ԱՅՆ":["այն","ayn","Demonstrative pronoun pointing to something distant ('that')","Հեռու առարկա ցույց տվող դերանուն","AWS"],"ԱՅԾ":["այծ","ayts","Horned mountain or domestic goat","Լեռնային կամ ընտանի կոտոշավոր կենդանի","AW"],"ԴԵՌ":["դեռ","der","Still or yet, up to now","Մինչև հիմա՝ տակավին","AW"],"ԿՈՂ":["կող","kogh","Curved rib bone of the chest","Կրծքավանդակի կոր ոսկոր","AW"],"ՈՒՂԻ":["ուղի","ughi","Path, road, or course","Ճանապարհ, ընթացք","AW"],"ՀԱՄ":["համ","ham","Flavor of food («___ով» means delicious!)","Սննդի համային հատկություն («___ով»՝ ախորժելի)","AW"],"ՈՐԱԿ":["որակ","orak","Standard of excellence or quality","Առարկայի արժանիքների ու հատկանիշների ամբողջություն","AW"],"ՏԱՏԻԿ":["տատիկ","tatik","A parent's mother (beloved grandmother)","Ծնողի մայրը՝ սիրելի տատ","AW"],"ՏՈՆ":["տոն","ton","Joyful festival day, such as Vardavar","Ուրախ հանդիսավոր օր՝ օրինակ Վարդավառը","AW"],"ՀՈՏ":["հոտ","hot","Aroma sensed by the nose, as of fresh coffee","Քթով զգացվող բույր՝ օրինակ թարմ սուրճի","AW"],"ԱՐԱԳ":["արագ","arag","Moving at high speed (swift)","Մեծ արագությամբ շարժվող","AW"],"ՄԱՏԻՏ":["մատիտ","matit","Graphite writing or drawing tool (pencil)","Գրաֆիտե ձողիկով գրելու կամ նկարելու գործիք","AW"],"ԿԻՆ":["կին","kin","Adult female person; also wife","Իգական սեռի չափահաս մարդ, նաև ամուսնու կինը","AWS"]}};
+
+    // Hydrate compact puzzles into full crossword objects
+    function hydratePuzzle(raw) {
+      const grid = raw.g.map(row => row.split(' ').map(t => t === '#' ? null : t));
+      const rows = grid.length, cols = grid[0].length;
+      const numbers = Array.from({ length: rows }, () => Array(cols).fill(0));
+      const across = [], down = [];
+      let num = 1;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c] === null) continue;
+          const startsA = (c === 0 || grid[r][c - 1] === null) && (c + 1 < cols && grid[r][c + 1] !== null);
+          const startsD = (r === 0 || grid[r - 1][c] === null) && (r + 1 < rows && grid[r + 1][c] !== null);
+          if (!startsA && !startsD) continue;
+          numbers[r][c] = num;
+          if (startsA) {
+            const cells = [], ans = [];
+            let cc = c;
+            while (cc < cols && grid[r][cc] !== null) { cells.push([r, cc]); ans.push(grid[r][cc]); cc++; }
+            const w = RAW_DATA.words[ans.join('')];
+            across.push({ dir: 'A', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3], source: SOURCE_FULL[w[4]] || w[4] });
+          }
+          if (startsD) {
+            const cells = [], ans = [];
+            let rr = r;
+            while (rr < rows && grid[rr][c] !== null) { cells.push([rr, c]); ans.push(grid[rr][c]); rr++; }
+            const w = RAW_DATA.words[ans.join('')];
+            down.push({ dir: 'D', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3], source: SOURCE_FULL[w[4]] || w[4] });
+          }
+          num++;
+        }
+      }
+      return { id: raw.id, number: raw.n, date: raw.d, title_hy: raw.th, title_en: raw.te, difficulty: raw.df, size: raw.sz, rows, cols, grid, numbers, across, down };
+    }
+
+    const BASE_PUZZLES = RAW_DATA.puzzles.map(hydratePuzzle);
+    const WEEKDAY_POOL = BASE_PUZZLES.filter(p => p.rows === 5);
+    const WEEKEND_POOL = BASE_PUZZLES.filter(p => p.rows === 7);
+
+    // =========================================================================
+    // 2. DAILY CALENDAR RESOLVER (One Puzzle Every Day!)
+    // =========================================================================
+    function getLocalDateISO(dt = new Date()) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function formatLongDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    const TODAY_ISO = getLocalDateISO();
+    const EPOCH_DATE = new Date(2026, 11, 8); // Dec 8, 2026 = Puzzle #1
+
+    // Build chronological daily catalog up through Today (showing at least the latest 14 daily puzzles)
+    const PUZZLES = [...BASE_PUZZLES];
+    (() => {
+      const now = new Date();
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.floor((todayMid - EPOCH_DATE) / 86400000);
+      if (diffDays >= BASE_PUZZLES.length) {
+        // Fill recent days up to today (capped to keep archive tidy: last 14 days if far in future)
+        const startDay = Math.max(BASE_PUZZLES.length, diffDays - 13);
+        const dayNamesEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        for (let dayIdx = startDay; dayIdx <= diffDays; dayIdx++) {
+          const dt = new Date(EPOCH_DATE.getFullYear(), EPOCH_DATE.getMonth(), EPOCH_DATE.getDate() + dayIdx);
+          const iso = getLocalDateISO(dt);
+          if (PUZZLES.some(p => p.date === iso)) continue;
+          const dow = dt.getDay();
+          const isWknd = dow === 0 || dow === 6;
+          const pool = isWknd ? WEEKEND_POOL : WEEKDAY_POOL;
+          const base = pool[dayIdx % pool.length];
+          const suffix = base.title_en.includes('·') ? base.title_en.split('·')[1].trim() : base.title_en;
+          PUZZLES.push({
+            ...base,
+            id: `daily-${iso}`,
+            number: dayIdx + 1,
+            date: iso,
+            title_en: `${dayNamesEn[dow]} ${isWknd ? '7×7' : 'Mini'} · ${suffix}`,
+          });
+        }
+      }
+    })();
+
+    function getTodayPuzzle() {
+      const exact = PUZZLES.find(p => p.date === TODAY_ISO);
+      if (exact) return exact;
+      return PUZZLES[PUZZLES.length - 1];
+    }
+
+    // =========================================================================
+    // 3. STANDARD ARMENIAN PHONETIC KEYBOARD (BARDL / Բառդլ 4x10 layout)
+    // =========================================================================
+    const KB_KEYS = [
+      // Row 1 (Number row of Standard Armenian Phonetic: 1-0, =)
+      { l: 'Է', hint: '1' }, { l: 'Թ', hint: '2' }, { l: 'Փ', hint: '3' }, { l: 'Ձ', hint: '4' }, { l: 'Ջ', hint: '5' },
+      { l: 'ԵՎ', hint: '7' }, { l: 'Ր', hint: '8' }, { l: 'Չ', hint: '9' }, { l: 'Ճ', hint: '0' }, { l: 'Ժ', hint: '=' },
+      // Row 2 (QWERTY row of Standard Armenian Phonetic)
+      { l: 'Ք', hint: 'q' }, { l: 'Ո', hint: 'w' }, { l: 'Ե', hint: 'e' }, { l: 'Ռ', hint: 'r' }, { l: 'Տ', hint: 't' },
+      { l: 'Ը', hint: 'y' }, { l: 'ՈՒ', hint: 'u' }, { l: 'Ի', hint: 'i' }, { l: 'Օ', hint: 'o' }, { l: 'Պ', hint: 'p' },
+      // Row 3 (ASDF row of Standard Armenian Phonetic + Խ)
+      { l: 'Ա', hint: 'a' }, { l: 'Ս', hint: 's' }, { l: 'Դ', hint: 'd' }, { l: 'Ֆ', hint: 'f' }, { l: 'Գ', hint: 'g' },
+      { l: 'Հ', hint: 'h' }, { l: 'Յ', hint: 'j' }, { l: 'Կ', hint: 'k' }, { l: 'Լ', hint: 'l' }, { l: 'Խ', hint: '[' },
+      // Row 4 (ZXCV row of Standard Armenian Phonetic + Շ, Ծ, Backspace)
+      { l: 'Զ', hint: 'z' }, { l: 'Ղ', hint: 'x' }, { l: 'Ց', hint: 'c' }, { l: 'Վ', hint: 'v' }, { l: 'Բ', hint: 'b' },
+      { l: 'Ն', hint: 'n' }, { l: 'Մ', hint: 'm' }, { l: 'Շ', hint: '\\' }, { l: 'Ծ', hint: ']' }, { l: '⌫', action: 'backspace' },
+    ];
+
+    const PHONETIC_MAP = {
+      '1':'Է', '2':'Թ', '3':'Փ', '4':'Ձ', '5':'Ջ', '6':'ՈՒ', '7':'ԵՎ', '8':'Ր', '9':'Չ', '0':'Ճ', '=':'Ժ',
+      'q':'Ք','Q':'Ք', 'w':'Ո','W':'Ո', 'e':'Ե','E':'Ե', 'r':'Ռ','R':'Ռ', 't':'Տ','T':'Տ',
+      'y':'Ը','Y':'Ը', 'u':'ՈՒ','U':'ՈՒ', 'i':'Ի','I':'Ի', 'o':'Օ','O':'Օ', 'p':'Պ','P':'Պ',
+      '[':'Խ','{':'Խ', ']':'Ծ','}':'Ծ', '\\':'Շ','|':'Շ',
+      'a':'Ա','A':'Ա', 's':'Ս','S':'Ս', 'd':'Դ','D':'Դ', 'f':'Ֆ','F':'Ֆ', 'g':'Գ','G':'Գ',
+      'h':'Հ','H':'Հ', 'j':'Յ','J':'Յ', 'k':'Կ','K':'Կ', 'l':'Լ','L':'Լ',
+      'z':'Զ','Z':'Զ', 'x':'Ղ','X':'Ղ', 'c':'Ց','C':'Ց', 'v':'Վ','V':'Վ', 'b':'Բ','B':'Բ',
+      'n':'Ն','N':'Ն', 'm':'Մ','M':'Մ',
+    };
+
+    const VALID_ARMENIAN_SINGLE = new Set([
+      'Ա','Բ','Գ','Դ','Ե','Զ','Է','Ը','Թ','Ժ','Ի','Լ','Խ','Ծ','Կ','Հ','Ձ','Ղ',
+      'Ճ','Մ','Յ','Ն','Շ','Ո','Չ','Պ','Ջ','Ռ','Ս','Վ','Տ','Ր','Ց','Փ','Ք','Օ','Ֆ'
+    ]);
+
+    // =========================================================================
+    // 4. PERSISTENT STATE & STATS (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'khachbar_armenian_crossword_v1';
+    let store = {
+      progress: {}, // puzzleId -> { cells, pencil, checkedWrong, checkedRight, hadError, revealed, seconds, usedAssist, solved, solvedAt, goldStar }
+      prefs: { lang: 'HY', phonetic: true, autocheck: false, defaultHyV2: true },
+    };
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            store.progress = parsed.progress || {};
+            const savedPrefs = parsed.prefs || {};
+            store.prefs = { ...store.prefs, ...savedPrefs };
+            // Migrate v1 sessions to Armenian default once while preserving all solved stats
+            if (!savedPrefs.defaultHyV2) {
+              store.prefs.lang = 'HY';
+              store.prefs.defaultHyV2 = true;
+            }
+          }
+        }
+      } catch (e) {}
+    }
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    function ensurePuzzleProgress(puz) {
+      if (!store.progress[puz.id]) {
+        const mk = (val) => Array.from({ length: puz.rows }, () => Array(puz.cols).fill(val));
+        store.progress[puz.id] = {
+          cells: mk(''),
+          pencil: mk(false),
+          checkedWrong: mk(false),
+          checkedRight: mk(false),
+          hadError: mk(false),
+          revealed: mk(false),
+          seconds: 0,
+          usedAssist: false,
+          solved: false,
+          solvedAt: null,
+          goldStar: false,
+        };
+      }
+      return store.progress[puz.id];
+    }
+
+    // =========================================================================
+    // 5. LIVE GAME STATE
+    // =========================================================================
+    loadStore();
+    let currentPuzzle = getTodayPuzzle();
+    let prog = ensurePuzzleProgress(currentPuzzle);
+    let selR = 0, selC = 0, selDir = 'A';
+    let pencilMode = false;
+    let isPaused = false;
+    let timerInterval = null;
+    let sheetDir = 'A';
+    let lastInsertedCell = null; // for native Armenian 'ո' + 'ւ' -> 'ՈՒ' merge
+
+    const $ = (id) => document.getElementById(id);
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function findEntryForCell(puz, r, c, dir) {
+      const list = dir === 'A' ? puz.across : puz.down;
+      return list.find(e => e.cells.some(([er, ec]) => er === r && ec === c)) || null;
+    }
+
+    function getActiveEntry() {
+      let entry = findEntryForCell(currentPuzzle, selR, selC, selDir);
+      if (!entry) {
+        const other = selDir === 'A' ? 'D' : 'A';
+        entry = findEntryForCell(currentPuzzle, selR, selC, other);
+        if (entry) selDir = other;
+      }
+      return entry;
+    }
+
+    function selectFirstCell() {
+      const first = currentPuzzle.across[0] || currentPuzzle.down[0];
+      if (first) {
+        selR = first.cells[0][0];
+        selC = first.cells[0][1];
+        selDir = first.dir;
+      }
+    }
+
+    function isEntryFilled(entry) {
+      return entry.cells.every(([r, c]) => prog.cells[r][c] !== '');
+    }
+
+    // =========================================================================
+    // 6. DYNAMIC RESPONSIVE GRID SIZING (Full device width on mobile!)
+    // =========================================================================
+    function computeGridMetrics() {
+      const vw = window.innerWidth || document.documentElement.clientWidth || 390;
+      const isMobile = vw < 768;
+      const N = currentPuzzle.cols;
+      let boardPx;
+      if (isMobile) {
+        // Fill the full width of the mobile device (small 5px breathing margin per side)
+        const availW = Math.max(240, vw - 10);
+        boardPx = Math.floor(Math.min(availW, 560));
+      } else {
+        boardPx = N === 7 ? 420 : 375;
+      }
+      const cellPx = Math.floor(boardPx / N);
+      return { cellPx, boardPx: cellPx * N };
+    }
+
+    // =========================================================================
+    // 7. RENDERING
+    // =========================================================================
+    function renderAll() {
+      renderHeader();
+      renderGrid();
+      renderClueBanners();
+      renderDesktopClueLists();
+      renderKeyboard();
+      updateToolPills();
+    }
+
+    function renderHeader() {
+      $('hdrPuzzleNum').textContent = `#${currentPuzzle.number}`;
+      $('hdrPuzzleDate').textContent = `· ${formatShortDate(currentPuzzle.date)}`;
+      $('hdrSizeBadge').textContent = `${currentPuzzle.size} · ${currentPuzzle.difficulty}`;
+      $('deskTitleLine').textContent = `${currentPuzzle.title_en} · ${currentPuzzle.title_hy}`;
+
+      const badge = $('hdrSolvedBadge');
+      if (prog.solved) {
+        badge.classList.remove('hidden');
+        badge.textContent = prog.goldStar ? '⭐' : '✓';
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      $('timerDisplay').textContent = formatTime(prog.seconds);
+      $('btnPencil').classList.toggle('bg-[var(--primary)]', pencilMode);
+      $('btnPencil').classList.toggle('text-[var(--primary-foreground)]', pencilMode);
+
+      const langLabel = store.prefs.lang === 'BOTH' ? 'ՀԱՅ+EN' : store.prefs.lang === 'HY' ? 'ՀԱՅ' : 'EN';
+      $('btnLang').textContent = langLabel;
+      $('mobLangBtn').textContent = langLabel;
+      $('menuLangVal').textContent = langLabel;
+
+      // Progress percentage
+      let total = 0, filled = 0;
+      for (let r = 0; r < currentPuzzle.rows; r++) {
+        for (let c = 0; c < currentPuzzle.cols; c++) {
+          if (currentPuzzle.grid[r][c] !== null) {
+            total++;
+            if (prog.cells[r][c]) filled++;
+          }
+        }
+      }
+      $('deskProgressText').textContent = `${filled}/${total}`;
+    }
+
+    function renderGrid(popSolved = false) {
+      const gridEl = $('crosswordGrid');
+      const { cellPx, boardPx } = computeGridMetrics();
+      const N = currentPuzzle.cols;
+      const activeEntry = getActiveEntry();
+      const activeWordSet = new Set(activeEntry ? activeEntry.cells.map(([r, c]) => `${r},${c}`) : []);
+
+      gridEl.style.gridTemplateColumns = `repeat(${N}, ${cellPx}px)`;
+      gridEl.style.gridTemplateRows = `repeat(${currentPuzzle.rows}, ${cellPx}px)`;
+      gridEl.style.width = `${boardPx + 3}px`;
+      gridEl.innerHTML = '';
+
+      const numFont = Math.max(9, Math.round(cellPx * 0.21));
+      const letterFont = Math.max(15, Math.round(cellPx * 0.50));
+      const digraphFont = Math.max(12, Math.round(cellPx * 0.37));
+
+      for (let r = 0; r < currentPuzzle.rows; r++) {
+        for (let c = 0; c < currentPuzzle.cols; c++) {
+          const sol = currentPuzzle.grid[r][c];
+          const cell = document.createElement('div');
+          cell.className = 'cell-btn';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.setAttribute('role', 'gridcell');
+
+          if (sol === null) {
+            cell.classList.add('cell-black');
+            gridEl.appendChild(cell);
+            continue;
+          }
+
+          if (activeWordSet.has(`${r},${c}`)) cell.classList.add('cell-word');
+          if (r === selR && c === selC) cell.classList.add('cell-active');
+          if (prog.checkedWrong[r][c]) cell.classList.add('cell-wrong');
+          if (prog.revealed[r][c]) cell.classList.add('cell-revealed');
+          if (popSolved) {
+            cell.classList.add('cell-solved-pop');
+            cell.style.animationDelay = `${(r + c) * 38}ms`;
+          }
+
+          const num = currentPuzzle.numbers[r][c];
+          if (num > 0) {
+            const nSpan = document.createElement('span');
+            nSpan.className = 'cell-num';
+            nSpan.style.fontSize = `${numFont}px`;
+            nSpan.textContent = num;
+            cell.appendChild(nSpan);
+          }
+
+          const val = prog.cells[r][c];
+          if (val) {
+            const lSpan = document.createElement('span');
+            lSpan.className = 'cell-letter';
+            if (val.length > 1) {
+              lSpan.classList.add('digraph');
+              lSpan.style.fontSize = `${digraphFont}px`;
+            } else {
+              lSpan.style.fontSize = `${letterFont}px`;
+            }
+            if (prog.pencil[r][c]) lSpan.classList.add('pencil');
+            else if (prog.checkedRight[r][c] || prog.revealed[r][c]) lSpan.classList.add('correct-checked');
+            lSpan.textContent = val;
+            cell.appendChild(lSpan);
+          }
+
+          cell.addEventListener('pointerdown', (ev) => {
+            ev.preventDefault();
+            handleCellTap(r, c);
+          });
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function getClueDisplay(entry) {
+      if (store.prefs.lang === 'HY') return { primary: entry.clue_hy, secondary: '' };
+      if (store.prefs.lang === 'BOTH') return { primary: entry.clue_hy, secondary: entry.clue_en };
+      return { primary: entry.clue_en, secondary: '' };
+    }
+
+    function renderClueBanners() {
+      const entry = getActiveEntry();
+      if (!entry) return;
+      const tag = `${entry.number}${entry.dir}`;
+      const { primary, secondary } = getClueDisplay(entry);
+
+      $('deskClueNum').textContent = tag;
+      $('deskCluePrimary').textContent = primary;
+      $('deskClueLen').textContent = `(${entry.answer.length})`;
+      if (secondary) {
+        $('deskClueSecondary').textContent = secondary;
+        $('deskClueSecondary').classList.remove('hidden');
+      } else {
+        $('deskClueSecondary').classList.add('hidden');
+      }
+
+      $('mobClueNum').textContent = tag;
+      $('mobClueText').textContent = `${primary} (${entry.answer.length})`;
+      if (secondary) {
+        $('mobClueSub').textContent = secondary;
+        $('mobClueSub').classList.remove('hidden');
+      } else {
+        $('mobClueSub').classList.add('hidden');
+      }
+    }
+
+    function renderClueListInto(container, list, activeEntry, crossEntry, onPick) {
+      container.innerHTML = '';
+      for (const e of list) {
+        const div = document.createElement('div');
+        div.className = 'clue-item px-3 py-2 flex items-start gap-2 text-xs';
+        const isActive = activeEntry && activeEntry.dir === e.dir && activeEntry.number === e.number;
+        const isCross = crossEntry && crossEntry.dir === e.dir && crossEntry.number === e.number;
+        if (isActive) div.classList.add('clue-active');
+        else if (isCross) div.classList.add('clue-cross');
+        if (isEntryFilled(e)) div.classList.add('clue-done');
+
+        const { primary, secondary } = getClueDisplay(e);
+        div.innerHTML = `
+          <span class="font-bold font-mono tabular-nums w-5 shrink-0 text-right text-[var(--muted-foreground)]">${e.number}</span>
+          <div class="min-w-0 flex-1">
+            <div class="clue-text leading-snug">${escapeHtml(primary)} <span class="text-[var(--muted-foreground)] font-mono">(${e.answer.length})</span></div>
+            ${secondary ? `<div class="text-[var(--muted-foreground)] leading-snug mt-0.5">${escapeHtml(secondary)}</div>` : ''}
+          </div>
+        `;
+        div.addEventListener('click', () => onPick(e));
+        container.appendChild(div);
+        if (isActive && container.offsetParent !== null) {
+          div.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    }
+
+    function renderDesktopClueLists() {
+      const activeEntry = getActiveEntry();
+      const crossEntry = findEntryForCell(currentPuzzle, selR, selC, selDir === 'A' ? 'D' : 'A');
+      $('acrossCount').textContent = `${currentPuzzle.across.length}`;
+      $('downCount').textContent = `${currentPuzzle.down.length}`;
+      const pick = (e) => {
+        selDir = e.dir;
+        const firstEmpty = e.cells.find(([r, c]) => !prog.cells[r][c]);
+        const target = firstEmpty || e.cells[0];
+        selR = target[0];
+        selC = target[1];
+        lastInsertedCell = null;
+        renderAll();
+      };
+      renderClueListInto($('acrossList'), currentPuzzle.across, activeEntry, crossEntry, pick);
+      renderClueListInto($('downList'), currentPuzzle.down, activeEntry, crossEntry, pick);
+    }
+
+    function renderKeyboard() {
+      const kb = $('armenianKeyboard');
+      kb.innerHTML = '';
+      const showHints = store.prefs.phonetic;
+      for (const k of KB_KEYS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kb-key h-[42px] sm:h-[44px] md:h-[40px]';
+        if (k.action === 'backspace') {
+          btn.classList.add('kb-special');
+          btn.setAttribute('aria-label', 'Backspace');
+          btn.innerHTML = `<span class="text-base leading-none">⌫</span>`;
+        } else {
+          const isDigraph = k.l.length > 1;
+          btn.innerHTML = `
+            <span class="${isDigraph ? 'text-xs tracking-tighter' : 'text-sm sm:text-base'} leading-none">${k.l}</span>
+            ${showHints ? `<span class="hidden md:block text-[10px] leading-none text-[var(--muted-foreground)] mt-0.5 font-mono font-normal">${k.hint}</span>` : ''}
+          `;
+        }
+        btn.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault();
+          if (k.action === 'backspace') handleBackspace();
+          else handleLetterInput(k.l);
+        });
+        kb.appendChild(btn);
+      }
+    }
+
+    function updateToolPills() {
+      const ac = $('autocheckPill');
+      ac.textContent = store.prefs.autocheck ? 'ON' : 'OFF';
+      ac.className = `px-1.5 py-0.5 rounded text-xs font-semibold ${store.prefs.autocheck ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}`;
+
+      const ph = $('phoneticPill');
+      ph.textContent = store.prefs.phonetic ? 'ON' : 'OFF';
+      ph.className = `px-1.5 py-0.5 rounded text-xs font-semibold ${store.prefs.phonetic ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}`;
+      $('btnTogglePhoneticBar').textContent = `Phonetic QWERTY: ${store.prefs.phonetic ? 'ON' : 'OFF'}`;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+    }
+
+    // =========================================================================
+    // 8. INTERACTION & NYT CURSOR MECHANICS
+    // =========================================================================
+    function handleCellTap(r, c) {
+      if (isPaused || currentPuzzle.grid[r][c] === null) return;
+      if (r === selR && c === selC) {
+        toggleDirection();
+      } else {
+        selR = r;
+        selC = c;
+        if (!findEntryForCell(currentPuzzle, r, c, selDir)) {
+          selDir = selDir === 'A' ? 'D' : 'A';
+        }
+        lastInsertedCell = null;
+        renderAll();
+      }
+    }
+
+    function toggleDirection() {
+      const other = selDir === 'A' ? 'D' : 'A';
+      if (findEntryForCell(currentPuzzle, selR, selC, other)) {
+        selDir = other;
+        lastInsertedCell = null;
+        renderAll();
+      }
+    }
+
+    function handleLetterInput(token) {
+      if (isPaused || prog.solved) return;
+      if (currentPuzzle.grid[selR][selC] === null) return;
+
+      // Do not overwrite already revealed or confirmed-right squares
+      if (!prog.revealed[selR][selC] && !prog.checkedRight[selR][selC]) {
+        prog.cells[selR][selC] = token;
+        prog.pencil[selR][selC] = pencilMode;
+        prog.checkedWrong[selR][selC] = false;
+
+        if (store.prefs.autocheck && !pencilMode) {
+          prog.usedAssist = true;
+          if (token === currentPuzzle.grid[selR][selC]) {
+            prog.checkedRight[selR][selC] = true;
+          } else {
+            prog.checkedWrong[selR][selC] = true;
+            prog.hadError[selR][selC] = true;
+          }
+        }
+        lastInsertedCell = { r: selR, c: selC, token };
+      }
+
+      advanceCursorAfterInput();
+      saveStore();
+      renderAll();
+      checkBoardCompletion();
+    }
+
+    function advanceCursorAfterInput() {
+      const entry = getActiveEntry();
+      if (!entry) return;
+      const idx = entry.cells.findIndex(([r, c]) => r === selR && c === selC);
+      // Prefer next empty cell forward in the same word (NYT behavior)
+      for (let i = idx + 1; i < entry.cells.length; i++) {
+        const [nr, nc] = entry.cells[i];
+        if (!prog.cells[nr][nc]) { selR = nr; selC = nc; return; }
+      }
+      // Otherwise step to immediate next cell in word
+      if (idx + 1 < entry.cells.length) {
+        selR = entry.cells[idx + 1][0];
+        selC = entry.cells[idx + 1][1];
+        return;
+      }
+      // At end of word: if whole word filled, jump to next incomplete clue
+      if (isEntryFilled(entry)) {
+        jumpToClue(1, true);
+      }
+    }
+
+    function handleBackspace() {
+      if (isPaused || prog.solved) return;
+      lastInsertedCell = null;
+      const entry = getActiveEntry();
+      if (!entry) return;
+      const idx = entry.cells.findIndex(([r, c]) => r === selR && c === selC);
+
+      if (prog.cells[selR][selC] && !prog.revealed[selR][selC] && !prog.checkedRight[selR][selC]) {
+        prog.cells[selR][selC] = '';
+        prog.pencil[selR][selC] = false;
+        prog.checkedWrong[selR][selC] = false;
+      } else if (idx > 0) {
+        const [pr, pc] = entry.cells[idx - 1];
+        selR = pr;
+        selC = pc;
+        if (!prog.revealed[pr][pc] && !prog.checkedRight[pr][pc]) {
+          prog.cells[pr][pc] = '';
+          prog.pencil[pr][pc] = false;
+          prog.checkedWrong[pr][pc] = false;
+        }
+      }
+      saveStore();
+      renderAll();
+    }
+
+    function jumpToClue(delta, preferIncomplete = false) {
+      const all = [...currentPuzzle.across, ...currentPuzzle.down];
+      const cur = getActiveEntry();
+      let idx = cur ? all.findIndex(e => e.dir === cur.dir && e.number === cur.number) : 0;
+      for (let step = 1; step <= all.length; step++) {
+        const next = all[(idx + delta * step + all.length * 10) % all.length];
+        if (!preferIncomplete || !isEntryFilled(next)) {
+          selDir = next.dir;
+          const empty = next.cells.find(([r, c]) => !prog.cells[r][c]);
+          const target = empty || next.cells[0];
+          selR = target[0];
+          selC = target[1];
+          lastInsertedCell = null;
+          renderAll();
+          return;
+        }
+      }
+    }
+
+    function moveArrow(dr, dc) {
+      if (isPaused) return;
+      const desiredDir = dc !== 0 ? 'A' : 'D';
+      if (selDir !== desiredDir && findEntryForCell(currentPuzzle, selR, selC, desiredDir)) {
+        selDir = desiredDir;
+        renderAll();
+        return;
+      }
+      let nr = selR + dr, nc = selC + dc;
+      while (nr >= 0 && nr < currentPuzzle.rows && nc >= 0 && nc < currentPuzzle.cols) {
+        if (currentPuzzle.grid[nr][nc] !== null) {
+          selR = nr; selC = nc;
+          if (!findEntryForCell(currentPuzzle, selR, selC, selDir)) selDir = selDir === 'A' ? 'D' : 'A';
+          lastInsertedCell = null;
+          renderAll();
+          return;
+        }
+        nr += dr; nc += dc;
+      }
+    }
+
+    // Physical keyboard listener (supports BOTH native Armenian OS keyboard AND Phonetic English QWERTY!)
+    document.addEventListener('keydown', (ev) => {
+      // Ignore if any modal is open (except Escape)
+      const openModal = ['archiveModal', 'statsModal', 'solvedModal', 'helpModal', 'cluesSheetModal'].find(id => !$(id).classList.contains('hidden'));
+      if (ev.key === 'Escape') {
+        if (openModal) closeModal(openModal);
+        $('toolsDropdown').classList.add('hidden');
+        return;
+      }
+      if (openModal || isPaused) return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+
+      if (ev.key === 'Backspace') { ev.preventDefault(); handleBackspace(); return; }
+      if (ev.key === 'Delete') { ev.preventDefault(); handleBackspace(); return; }
+      if (ev.key === ' ') { ev.preventDefault(); toggleDirection(); return; }
+      if (ev.key === 'Tab') { ev.preventDefault(); jumpToClue(ev.shiftKey ? -1 : 1, false); return; }
+      if (ev.key === 'Enter') { ev.preventDefault(); jumpToClue(1, true); return; }
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); moveArrow(0, 1); return; }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); moveArrow(0, -1); return; }
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); moveArrow(1, 0); return; }
+      if (ev.key === 'ArrowUp') { ev.preventDefault(); moveArrow(-1, 0); return; }
+
+      if (ev.key.length === 1) {
+        // 1. Direct Armenian Unicode key (native Armenian OS keyboard!)
+        const ch = ev.key;
+        if (ch === 'և') { ev.preventDefault(); handleLetterInput('ԵՎ'); return; }
+        // Auto-merge native Armenian 'ո' + 'ւ' -> 'ՈՒ' in the previous cell!
+        if ((ch === 'ւ' || ch === 'Ւ') && lastInsertedCell && lastInsertedCell.token === 'Ո') {
+          ev.preventDefault();
+          const { r, c } = lastInsertedCell;
+          if (!prog.revealed[r][c] && !prog.checkedRight[r][c]) {
+            prog.cells[r][c] = 'ՈՒ';
+            prog.checkedWrong[r][c] = false;
+            if (store.prefs.autocheck && !prog.pencil[r][c]) {
+              prog.usedAssist = true;
+              if ('ՈՒ' === currentPuzzle.grid[r][c]) prog.checkedRight[r][c] = true;
+              else { prog.checkedWrong[r][c] = true; prog.hadError[r][c] = true; }
+            }
+            lastInsertedCell = { r, c, token: 'ՈՒ' };
+            saveStore();
+            renderAll();
+            checkBoardCompletion();
+          }
+          return;
+        }
+        const up = ch.toUpperCase();
+        if (VALID_ARMENIAN_SINGLE.has(up)) {
+          ev.preventDefault();
+          handleLetterInput(up);
+          return;
+        }
+        // 2. Phonetic English QWERTY mapping
+        if (store.prefs.phonetic && PHONETIC_MAP[ch]) {
+          ev.preventDefault();
+          handleLetterInput(PHONETIC_MAP[ch]);
+        }
+      }
+    });
+
+    // =========================================================================
+    // 9. CHECK / REVEAL / RESET & COMPLETION LOGIC
+    // =========================================================================
+    function checkCells(coords) {
+      prog.usedAssist = true;
+      for (const [r, c] of coords) {
+        if (currentPuzzle.grid[r][c] === null || !prog.cells[r][c]) continue;
+        if (prog.cells[r][c] === currentPuzzle.grid[r][c]) {
+          prog.checkedRight[r][c] = true;
+          prog.checkedWrong[r][c] = false;
+          prog.pencil[r][c] = false;
+        } else {
+          prog.checkedWrong[r][c] = true;
+          prog.hadError[r][c] = true;
+        }
+      }
+      saveStore();
+      renderAll();
+    }
+
+    function revealCells(coords) {
+      prog.usedAssist = true;
+      for (const [r, c] of coords) {
+        if (currentPuzzle.grid[r][c] === null) continue;
+        if (prog.cells[r][c] !== currentPuzzle.grid[r][c]) {
+          prog.cells[r][c] = currentPuzzle.grid[r][c];
+          prog.revealed[r][c] = true;
+          prog.pencil[r][c] = false;
+          prog.checkedWrong[r][c] = false;
+          prog.checkedRight[r][c] = true;
+        }
+      }
+      saveStore();
+      renderAll();
+      checkBoardCompletion();
+    }
+
+    function allWhiteCoords() {
+      const out = [];
+      for (let r = 0; r < currentPuzzle.rows; r++)
+        for (let c = 0; c < currentPuzzle.cols; c++)
+          if (currentPuzzle.grid[r][c] !== null) out.push([r, c]);
+      return out;
+    }
+
+    function checkBoardCompletion() {
+      if (prog.solved) return;
+      let allFilled = true, allCorrect = true;
+      for (let r = 0; r < currentPuzzle.rows; r++) {
+        for (let c = 0; c < currentPuzzle.cols; c++) {
+          const sol = currentPuzzle.grid[r][c];
+          if (sol === null) continue;
+          const val = prog.cells[r][c];
+          if (!val) { allFilled = false; allCorrect = false; }
+          else if (val !== sol) { allCorrect = false; }
+        }
+      }
+      if (!allFilled) {
+        hideBanner();
+        return;
+      }
+      if (allCorrect) {
+        prog.solved = true;
+        prog.solvedAt = new Date().toISOString();
+        prog.goldStar = !prog.usedAssist;
+        // Clear any pencil styling on victory
+        for (let r = 0; r < currentPuzzle.rows; r++)
+          for (let c = 0; c < currentPuzzle.cols; c++)
+            prog.pencil[r][c] = false;
+        saveStore();
+        stopTimer();
+        renderHeader();
+        renderGrid(true);
+        showBanner(
+          prog.goldStar ? `⭐ Solved cleanly in ${formatTime(prog.seconds)}!` : `✓ Puzzle solved in ${formatTime(prog.seconds)}!`,
+          true
+        );
+        setTimeout(() => openSolvedModal(), 480);
+      } else {
+        showBanner("Almost there! Every square is filled, but at least one letter isn't quite right.", false);
+      }
+    }
+
+    function showBanner(text, showShareBtn) {
+      $('statusBannerText').textContent = text;
+      $('statusBannerAction').classList.toggle('hidden', !showShareBtn);
+      $('statusBanner').classList.remove('hidden');
+    }
+    function hideBanner() {
+      $('statusBanner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 10. STATS, STREAKS & WORDLE-STYLE SHAREABLE RESULTS
+    // =========================================================================
+    function computeStats() {
+      const solvedList = PUZZLES
+        .map(p => ({ p, pr: store.progress[p.id] }))
+        .filter(x => x.pr && x.pr.solved);
+
+      const totalSolved = solvedList.length;
+      const goldStars = solvedList.filter(x => x.pr.goldStar).length;
+      const minis = solvedList.filter(x => x.p.rows === 5).length;
+      const weekends = solvedList.filter(x => x.p.rows === 7).length;
+      const times = solvedList.map(x => x.pr.seconds);
+      const fastest = times.length ? Math.min(...times) : null;
+      const average = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : null;
+
+      // Compute consecutive-date streaks across daily puzzles
+      const solvedDates = new Set(solvedList.map(x => x.p.date));
+      const allDates = PUZZLES.map(p => p.date).sort();
+      let bestStreak = 0, run = 0;
+      for (const d of allDates) {
+        if (solvedDates.has(d)) { run++; if (run > bestStreak) bestStreak = run; }
+        else run = 0;
+      }
+      // Current streak counting backwards from most recent available puzzle (or yesterday if today unsolved)
+      let currentStreak = 0;
+      for (let i = allDates.length - 1; i >= 0; i--) {
+        if (solvedDates.has(allDates[i])) {
+          currentStreak++;
+        } else if (i === allDates.length - 1) {
+          continue; // today not solved yet doesn't break yesterday's active streak
+        } else {
+          break;
+        }
+      }
+
+      // Time distribution buckets
+      const buckets = [
+        { label: '< 1m', count: 0 },
+        { label: '1–2m', count: 0 },
+        { label: '2–4m', count: 0 },
+        { label: '4–7m', count: 0 },
+        { label: '7m+',  count: 0 },
+      ];
+      for (const t of times) {
+        if (t < 60) buckets[0].count++;
+        else if (t < 120) buckets[1].count++;
+        else if (t < 240) buckets[2].count++;
+        else if (t < 420) buckets[3].count++;
+        else buckets[4].count++;
+      }
+
+      return { totalSolved, goldStars, minis, weekends, fastest, average, currentStreak, bestStreak, buckets };
+    }
+
+    function buildWordleShareText(puz, pr) {
+      const stats = computeStats();
+      let cleanCells = 0, totalWhite = 0;
+      const lines = [];
+      for (let r = 0; r < puz.rows; r++) {
+        let rowStr = '';
+        for (let c = 0; c < puz.cols; c++) {
+          if (puz.grid[r][c] === null) {
+            rowStr += '⬛';
+          } else {
+            totalWhite++;
+            if (pr.revealed[r][c]) rowStr += '🟦';
+            else if (pr.hadError[r][c]) rowStr += '🟨';
+            else { rowStr += '🟩'; cleanCells++; }
+          }
+        }
+        lines.push(rowStr);
+      }
+      const accuracy = totalWhite ? Math.round((cleanCells / totalWhite) * 100) : 100;
+      const badge = pr.goldStar ? '⭐' : '✅';
+      const streakStr = stats.currentStreak > 0 ? ` · 🔥 ${stats.currentStreak}` : '';
+      const text = [
+        `ԽԱՉԲԱՌ · Daily #${puz.number} (${formatShortDate(puz.date)})`,
+        `⏱️ ${formatTime(pr.seconds)} ${badge}${streakStr}`,
+        ...lines,
+        `Armenian Crossword · ${puz.size}`,
+      ].join('\n');
+      return { text, accuracy };
+    }
+
+    function openSolvedModal() {
+      const { text, accuracy } = buildWordleShareText(currentPuzzle, prog);
+      const stats = computeStats();
+      $('solvedStarIcon').textContent = prog.goldStar ? '⭐' : '✅';
+      $('solvedHeading').textContent = prog.goldStar ? 'Gold Star Solve! · Շնորհավորում ենք' : 'Puzzle Solved! · Լուծված է';
+      $('solvedSubheading').textContent = `Daily #${currentPuzzle.number} · ${currentPuzzle.title_en} (${formatShortDate(currentPuzzle.date)})`;
+      $('solvedTimeVal').textContent = formatTime(prog.seconds);
+      $('solvedStreakVal').textContent = `${stats.currentStreak}`;
+      $('solvedAccuracyVal').textContent = `${accuracy}%`;
+      $('sharePreview').textContent = text;
+      $('copyBtnLabel').textContent = 'Copy Result';
+      $('btnNativeShare').classList.toggle('hidden', !navigator.share);
+
+      // Populate words & reputable sources review
+      const rev = $('solvedWordsReview');
+      rev.innerHTML = '';
+      for (const e of [...currentPuzzle.across, ...currentPuzzle.down]) {
+        const row = document.createElement('div');
+        row.className = 'py-1 border-b border-[var(--card-border)] last:border-b-0';
+        row.innerHTML = `
+          <div class="flex items-baseline justify-between gap-2">
+            <span><strong class="font-mono text-[var(--primary)]">${e.number}${e.dir}</strong> <strong>${escapeHtml(e.word)}</strong> <span class="text-[var(--muted-foreground)]">(${escapeHtml(e.translit)})</span></span>
+          </div>
+          <div class="text-[var(--foreground)]">${escapeHtml(e.clue_hy)}</div>
+          <div class="text-[var(--muted-foreground)]">${escapeHtml(e.clue_en)}</div>
+          <div class="text-[var(--muted-foreground)] opacity-75">Source: ${escapeHtml(e.source)}</div>
+        `;
+        rev.appendChild(row);
+      }
+
+      openModal('solvedModal');
+    }
+
+    function openStatsModal() {
+      const s = computeStats();
+      const maxB = Math.max(1, ...s.buckets.map(b => b.count));
+      $('statsBody').innerHTML = `
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-xl font-bold font-mono tabular-nums">${s.totalSolved}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Solved</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-xl font-bold font-mono tabular-nums">${s.currentStreak}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Streak</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-xl font-bold font-mono tabular-nums">${s.bestStreak}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Max</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-xl font-bold font-mono tabular-nums">${s.goldStars}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Gold ⭐</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-base font-bold font-mono tabular-nums">${s.fastest !== null ? formatTime(s.fastest) : '—'}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Fastest Solve</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-base font-bold font-mono tabular-nums">${s.average !== null ? formatTime(s.average) : '—'}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Average Solve</div>
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>Solve Time Distribution</span>
+            <span class="text-[var(--muted-foreground)]">${s.minis} Minis · ${s.weekends} Weekends</span>
+          </div>
+          <div class="space-y-1.5">
+            ${s.buckets.map(b => {
+              const pct = b.count ? Math.max(10, Math.round((b.count / maxB) * 100)) : 4;
+              return `
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="w-10 font-mono text-[var(--muted-foreground)] shrink-0">${b.label}</span>
+                  <div class="flex-1 bg-[var(--secondary)] rounded h-5 overflow-hidden">
+                    <div class="h-full rounded flex items-center justify-end px-1.5 font-mono font-bold text-xs ${b.count ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-transparent text-[var(--muted-foreground)]'}" style="width:${pct}%">${b.count}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${prog.solved ? `
+          <button id="btnStatsShareCurrent" type="button" class="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Share Current Puzzle Result</button>
+        ` : ''}
+      `;
+      if ($('btnStatsShareCurrent')) {
+        $('btnStatsShareCurrent').addEventListener('click', () => {
+          closeModal('statsModal');
+          openSolvedModal();
+        });
+      }
+      openModal('statsModal');
+    }
+
+    function openArchiveModal() {
+      const list = $('archiveList');
+      list.innerHTML = '';
+      const ordered = [...PUZZLES].reverse(); // newest (today) first
+      const todayPuz = getTodayPuzzle();
+
+      for (const p of ordered) {
+        const pr = store.progress[p.id];
+        const isCurrent = p.id === currentPuzzle.id;
+        const isToday = p.id === todayPuz.id;
+        let statusHtml = `<span class="text-[var(--muted-foreground)]">Unplayed</span>`;
+        if (pr && pr.solved) {
+          statusHtml = `<span class="font-mono font-semibold text-[var(--success)]">${pr.goldStar ? '⭐' : '✓'} ${formatTime(pr.seconds)}</span>`;
+        } else if (pr && pr.seconds > 0) {
+          statusHtml = `<span class="font-mono text-[var(--warning)]">◐ ${formatTime(pr.seconds)}</span>`;
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-3 rounded-lg border transition flex items-center justify-between gap-3 ${isCurrent ? 'border-[var(--primary)] bg-[var(--background)]' : 'border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]'}`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-mono font-bold text-xs">#${p.number}</span>
+              <span class="text-xs font-semibold">${formatLongDate(p.date)}</span>
+              ${isToday ? `<span class="px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-bold uppercase">Today</span>` : ''}
+              <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[10px] font-semibold">${p.size}</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(p.title_en)} · ${escapeHtml(p.title_hy)}</div>
+          </div>
+          <div class="shrink-0 text-xs">${statusHtml}</div>
+        `;
+        btn.addEventListener('click', () => {
+          loadPuzzle(p);
+          closeModal('archiveModal');
+        });
+        list.appendChild(btn);
+      }
+      openModal('archiveModal');
+    }
+
+    function openCluesSheet() {
+      sheetDir = selDir;
+      renderCluesSheetBody();
+      openModal('cluesSheetModal');
+    }
+
+    function renderCluesSheetBody() {
+      $('sheetTabAcross').className = `px-3 py-1 rounded-full text-xs font-bold ${sheetDir === 'A' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}`;
+      $('sheetTabDown').className = `px-3 py-1 rounded-full text-xs font-bold ${sheetDir === 'D' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}`;
+      const list = sheetDir === 'A' ? currentPuzzle.across : currentPuzzle.down;
+      const activeEntry = getActiveEntry();
+      renderClueListInto($('sheetCluesBody'), list, activeEntry, null, (e) => {
+        selDir = e.dir;
+        const empty = e.cells.find(([r, c]) => !prog.cells[r][c]);
+        const target = empty || e.cells[0];
+        selR = target[0]; selC = target[1];
+        closeModal('cluesSheetModal');
+        renderAll();
+      });
+    }
+
+    function loadPuzzle(puz) {
+      currentPuzzle = puz;
+      prog = ensurePuzzleProgress(puz);
+      isPaused = false;
+      $('pauseOverlay').classList.add('hidden');
+      lastInsertedCell = null;
+      selectFirstCell();
+      if (prog.solved) {
+        stopTimer();
+        showBanner(prog.goldStar ? `⭐ Solved cleanly in ${formatTime(prog.seconds)}!` : `✓ Solved in ${formatTime(prog.seconds)}!`, true);
+      } else {
+        hideBanner();
+        startTimer();
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 11. TIMER & MIDNIGHT COUNTDOWN
+    // =========================================================================
+    function startTimer() {
+      stopTimer();
+      if (prog.solved || isPaused) return;
+      timerInterval = setInterval(() => {
+        if (!document.hidden && !isPaused && !prog.solved) {
+          prog.seconds++;
+          $('timerDisplay').textContent = formatTime(prog.seconds);
+          if (prog.seconds % 5 === 0) saveStore();
+        }
+      }, 1000);
+    }
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const diff = Math.max(0, Math.floor((tomorrow - now) / 1000));
+      const hh = String(Math.floor(diff / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const ss = String(diff % 60).padStart(2, '0');
+      const s = `${hh}:${mm}:${ss}`;
+      if ($('archiveCountdown')) $('archiveCountdown').textContent = s;
+      if ($('solvedCountdown')) $('solvedCountdown').textContent = s;
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // =========================================================================
+    // 12. MODAL & BUTTON WIRING
+    // =========================================================================
+    function openModal(id) { $(id).classList.remove('hidden'); }
+    function closeModal(id) { $(id).classList.add('hidden'); }
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+    ['archiveModal', 'statsModal', 'solvedModal', 'helpModal', 'cluesSheetModal'].forEach(id => {
+      $(id).addEventListener('click', (ev) => { if (ev.target === $(id)) closeModal(id); });
+    });
+
+    $('btnArchive').addEventListener('click', openArchiveModal);
+    $('btnSolvedOpenArchive').addEventListener('click', () => { closeModal('solvedModal'); openArchiveModal(); });
+    $('btnStats').addEventListener('click', openStatsModal);
+    $('btnHelp').addEventListener('click', () => openModal('helpModal'));
+    $('statusBannerAction').addEventListener('click', openSolvedModal);
+    $('statusBannerClose').addEventListener('click', hideBanner);
+
+    $('btnPause').addEventListener('click', () => {
+      if (prog.solved) return;
+      isPaused = !isPaused;
+      $('pauseOverlay').classList.toggle('hidden', !isPaused);
+      if (isPaused) stopTimer(); else startTimer();
+    });
+    $('btnResumeOverlay').addEventListener('click', () => {
+      isPaused = false;
+      $('pauseOverlay').classList.add('hidden');
+      startTimer();
+    });
+
+    $('btnPencil').addEventListener('click', () => {
+      pencilMode = !pencilMode;
+      renderHeader();
+    });
+
+    function cycleLang() {
+      const order = ['HY', 'EN', 'BOTH'];
+      store.prefs.lang = order[(order.indexOf(store.prefs.lang) + 1) % order.length];
+      saveStore();
+      renderAll();
+    }
+    $('btnLang').addEventListener('click', cycleLang);
+    $('mobLangBtn').addEventListener('click', cycleLang);
+
+    $('desktopClueBar').addEventListener('click', toggleDirection);
+    $('mobClueTap').addEventListener('click', toggleDirection);
+    $('mobPrevClue').addEventListener('click', () => jumpToClue(-1, false));
+    $('mobNextClue').addEventListener('click', () => jumpToClue(1, false));
+    $('mobCluesSheetBtn').addEventListener('click', openCluesSheet);
+    $('sheetTabAcross').addEventListener('click', () => { sheetDir = 'A'; renderCluesSheetBody(); });
+    $('sheetTabDown').addEventListener('click', () => { sheetDir = 'D'; renderCluesSheetBody(); });
+
+    $('btnTogglePhoneticBar').addEventListener('click', () => {
+      store.prefs.phonetic = !store.prefs.phonetic;
+      saveStore();
+      renderKeyboard();
+      updateToolPills();
+    });
+
+    // Tools dropdown
+    $('btnTools').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      $('toolsDropdown').classList.toggle('hidden');
+    });
+    document.addEventListener('click', (ev) => {
+      if (!$('toolsDropdown').contains(ev.target) && ev.target !== $('btnTools')) {
+        $('toolsDropdown').classList.add('hidden');
+      }
+    });
+
+    $('toolsDropdown').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-tool]');
+      if (!btn) return;
+      const act = btn.dataset.tool;
+      $('toolsDropdown').classList.add('hidden');
+      const entry = getActiveEntry();
+
+      if (act === 'check-square') checkCells([[selR, selC]]);
+      else if (act === 'check-word' && entry) checkCells(entry.cells);
+      else if (act === 'check-puzzle') checkCells(allWhiteCoords());
+      else if (act === 'reveal-square') revealCells([[selR, selC]]);
+      else if (act === 'reveal-word' && entry) revealCells(entry.cells);
+      else if (act === 'reveal-puzzle') revealCells(allWhiteCoords());
+      else if (act === 'toggle-autocheck') {
+        store.prefs.autocheck = !store.prefs.autocheck;
+        saveStore();
+        updateToolPills();
+      } else if (act === 'toggle-phonetic') {
+        store.prefs.phonetic = !store.prefs.phonetic;
+        saveStore();
+        renderKeyboard();
+        updateToolPills();
+      } else if (act === 'toggle-lang') {
+        cycleLang();
+      } else if (act === 'clear-puzzle') {
+        delete store.progress[currentPuzzle.id];
+        prog = ensurePuzzleProgress(currentPuzzle);
+        saveStore();
+        hideBanner();
+        selectFirstCell();
+        startTimer();
+        renderAll();
+      }
+    });
+
+    // Copy & Share
+    $('btnCopyShare').addEventListener('click', async () => {
+      const text = $('sharePreview').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      $('copyBtnLabel').textContent = 'Copied to Clipboard!';
+      setTimeout(() => { $('copyBtnLabel').textContent = 'Copy Result'; }, 2200);
+    });
+
+    $('btnNativeShare').addEventListener('click', async () => {
+      if (!navigator.share) return;
+      try {
+        await navigator.share({ title: 'ԽԱՉԲԱՌ — Armenian Crossword', text: $('sharePreview').textContent });
+      } catch {}
+    });
+
+    // Recompute grid size cleanly on viewport resize / orientation change
+    let resizeRaf = null;
+    window.addEventListener('resize', () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => renderGrid());
+    });
+
+    // Boot
+    loadPuzzle(currentPuzzle);
+  })();
+  </script>
+</body>
+</html>
