@@ -353,7 +353,7 @@
         <!-- Standard Armenian Phonetic Keyboard (BARDL 4x10 — always Armenian!) -->
         <div id="keyboardWrap" class="shrink-0 w-full bg-[var(--background)] px-1 pt-1.5 pb-2 md:px-0 md:pt-3 md:pb-0">
           <div class="hidden md:flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
-            <span id="kbCaption">Հայերեն ֆոնետիկ ստեղնաշար (ՈՒ և ԵՎ = 1 վանդակ)</span>
+            <span id="kbCaption">Հայերեն ֆոնետիկ ստեղնաշար (ՈՒ և ԵՒ = 1 վանդակ)</span>
             <button id="btnTogglePhoneticBar" type="button" class="underline hover:text-[var(--foreground)]"></button>
           </div>
           <div id="armenianKeyboard" class="grid grid-cols-10 gap-[3px] sm:gap-1.5 w-full"></div>
@@ -512,7 +512,7 @@
         dirA: "Հ",
         dirD: "Ո",
         clueFlipTip: "Սեղմեք՝ փոխելու Հորիզոնական / Ուղղահայաց",
-        kbCaption: "Հայերեն ֆոնետիկ ստեղնաշար (ՈՒ և ԵՎ = 1 վանդակ)",
+        kbCaption: "Հայերեն ֆոնետիկ ստեղնաշար (ՈՒ և ԵՒ = 1 վանդակ)",
         phoneticBar: (on) => `Ֆոնետիկ ստեղնաշար․ ${on ? 'ՄԻԱՑՎԱԾ' : 'ԱՆՋԱՏՎԱԾ'}`,
         pauseTitle: "Խաղը դադարեցված է",
         pauseDesc: "Ժամանակաչափը կանգնեցված է։ Պատրա՞ստ եք շարունակել։",
@@ -553,7 +553,7 @@
           <ul class="list-disc pl-5 space-y-2.5 text-[var(--foreground)]">
             <li>Ամեն օր կեսգիշերին բացվում է <strong>մեկ նոր հայկական խաչբառ</strong>։</li>
             <li>Սեղմեք վանդակի վրա՝ տառ մուտքագրելու համար։ Կրկին սեղմեք ընտրված վանդակի վրա (կամ <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>)՝ <strong>Հորիզոնական ↔ Ուղղահայաց</strong> ուղղությունը փոխելու համար։</li>
-            <li><strong>ՈՒ</strong> և <strong>ԵՎ</strong> տառերը զբաղեցնում են <strong>մեկ վանդակ</strong>։</li>
+            <li><strong>ՈՒ</strong> և <strong>ԵՒ</strong> տառերը զբաղեցնում են <strong>մեկ վանդակ</strong>։</li>
             <li>Լուծեք առանց «Ստուգել» կամ «Բացել» օգնությունների՝ <strong>⭐</strong> ստանալու համար։</li>
           </ul>
         `,
@@ -591,7 +591,7 @@
         dirA: "A",
         dirD: "D",
         clueFlipTip: "Click to switch Across / Down",
-        kbCaption: "Standard Armenian Phonetic (ՈՒ & ԵՎ = 1 square)",
+        kbCaption: "Standard Armenian Phonetic (ՈՒ & ԵՒ = 1 square)",
         phoneticBar: (on) => `Phonetic Typing: ${on ? 'ON' : 'OFF'}`,
         pauseTitle: "Game Paused",
         pauseDesc: "Your timer is paused. Ready to jump back in?",
@@ -632,7 +632,7 @@
           <ul class="list-disc pl-5 space-y-2.5 text-[var(--foreground)]">
             <li><strong>One new Armenian crossword</strong> unlocks every day at midnight.</li>
             <li>Tap a square to type. Tap the selected square again (or press <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>) to switch <strong>Across ↔ Down</strong>.</li>
-            <li><strong>ՈՒ</strong> and <strong>ԵՎ</strong> each fit in <strong>one square</strong>.</li>
+            <li><strong>ՈՒ</strong> and <strong>ԵՒ</strong> each fit in <strong>one square</strong>.</li>
             <li>Solve without Check or Reveal to earn a <strong>⭐</strong>.</li>
           </ul>
         `,
@@ -735,7 +735,7 @@
     // =========================================================================
     const KB_KEYS = [
       { l: 'Է', hint: '1' }, { l: 'Թ', hint: '2' }, { l: 'Փ', hint: '3' }, { l: 'Ձ', hint: '4' }, { l: 'Ջ', hint: '5' },
-      { l: 'ԵՎ', hint: '7' }, { l: 'Ր', hint: '8' }, { l: 'Չ', hint: '9' }, { l: 'Ճ', hint: '0' }, { l: 'Ժ', hint: '=' },
+      { l: 'ԵՒ', hint: '7' }, { l: 'Ր', hint: '8' }, { l: 'Չ', hint: '9' }, { l: 'Ճ', hint: '0' }, { l: 'Ժ', hint: '=' },
       { l: 'Ք', hint: 'q' }, { l: 'Ո', hint: 'w' }, { l: 'Ե', hint: 'e' }, { l: 'Ռ', hint: 'r' }, { l: 'Տ', hint: 't' },
       { l: 'Ը', hint: 'y' }, { l: 'ՈՒ', hint: 'u' }, { l: 'Ի', hint: 'i' }, { l: 'Օ', hint: 'o' }, { l: 'Պ', hint: 'p' },
       { l: 'Ա', hint: 'a' }, { l: 'Ս', hint: 's' }, { l: 'Դ', hint: 'd' }, { l: 'Ֆ', hint: 'f' }, { l: 'Գ', hint: 'g' },
@@ -745,7 +745,7 @@
     ];
 
     const PHONETIC_MAP = {
-      '1':'Է', '2':'Թ', '3':'Փ', '4':'Ձ', '5':'Ջ', '6':'ՈՒ', '7':'ԵՎ', '8':'Ր', '9':'Չ', '0':'Ճ', '=':'Ժ',
+      '1':'Է', '2':'Թ', '3':'Փ', '4':'Ձ', '5':'Ջ', '6':'ՈՒ', '7':'ԵՒ', '8':'Ր', '9':'Չ', '0':'Ճ', '=':'Ժ',
       'q':'Ք','Q':'Ք', 'w':'Ո','W':'Ո', 'e':'Ե','E':'Ե', 'r':'Ռ','R':'Ռ', 't':'Տ','T':'Տ',
       'y':'Ը','Y':'Ը', 'u':'ՈՒ','U':'ՈՒ', 'i':'Ի','I':'Ի', 'o':'Օ','O':'Օ', 'p':'Պ','P':'Պ',
       '[':'Խ','{':'Խ', ']':'Ծ','}':'Ծ', '\\':'Շ','|':'Շ',
@@ -1357,19 +1357,20 @@
 
       if (ev.key.length === 1) {
         const ch = ev.key;
-        if (ch === 'և') { ev.preventDefault(); handleLetterInput('ԵՎ'); return; }
-        if ((ch === 'ւ' || ch === 'Ւ') && lastInsertedCell && lastInsertedCell.token === 'Ո') {
+        if (ch === 'և') { ev.preventDefault(); handleLetterInput('ԵՒ'); return; }
+        if ((ch === 'ւ' || ch === 'Ւ') && lastInsertedCell && (lastInsertedCell.token === 'Ո' || lastInsertedCell.token === 'Ե')) {
           ev.preventDefault();
+          const merged = lastInsertedCell.token === 'Ո' ? 'ՈՒ' : 'ԵՒ';
           const { r, c } = lastInsertedCell;
           if (!prog.revealed[r][c] && !prog.checkedRight[r][c]) {
-            prog.cells[r][c] = 'ՈՒ';
+            prog.cells[r][c] = merged;
             prog.checkedWrong[r][c] = false;
             if (store.prefs.autocheck && !prog.pencil[r][c]) {
               prog.usedAssist = true;
-              if ('ՈՒ' === currentPuzzle.grid[r][c]) prog.checkedRight[r][c] = true;
+              if (merged === currentPuzzle.grid[r][c]) prog.checkedRight[r][c] = true;
               else { prog.checkedWrong[r][c] = true; prog.hadError[r][c] = true; }
             }
-            lastInsertedCell = { r, c, token: 'ՈՒ' };
+            lastInsertedCell = { r, c, token: merged };
             saveStore();
             renderAll();
             checkBoardCompletion();
