@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ԽԱՉԲԱՌ — Օրվա հայկական խաչբառ</title>
-  <meta name="description" content="ԽԱՉԲԱՌ (xach.bar) — Օրվա հայկական խաչբառ։ Ամեն օր մեկ նոր խաչբառ, հայերեն ֆոնետիկ ստեղնաշար, վիճակագրություն և արդյունքով կիսվելու հնարավորություն։" />
+  <meta name="description" content="ԽԱՉԲԱՌ (xach.bar) — Ամեն օր մեկ արևելահայերեն և մեկ արեւմտահայերէն խաչբառ։" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121212'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='20' fill='%23ffffff'%3E%D4%BD%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -61,6 +61,31 @@
     .hidden { display: none !important; }
     #crosswordGrid { display: grid; }
     #armenianKeyboard { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .dot-ring {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--muted-foreground, #5c5b57);
+      opacity: 0.65;
+    }
+    .dot-prog {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--warning, #b7791f);
+      background: linear-gradient(90deg, var(--warning, #b7791f) 50%, transparent 50%);
+    }
+    .dialect-tab-active {
+      background: var(--card, #ffffff);
+      color: var(--foreground, #121212);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .dialect-tab-idle {
+      background: transparent;
+      color: var(--muted-foreground, #5c5b57);
+    }
     .cell-btn {
       position: relative;
       display: flex;
@@ -82,6 +107,11 @@
     .badge-primary {
       background: var(--primary, #2e6fd9);
       color: var(--primary-foreground, #ffffff);
+    }
+    .badge-success {
+      background: var(--success, #2f855a);
+      color: #ffffff;
+      border-color: var(--success, #2f855a) !important;
     }
     .cell-btn.cell-word {
       background: color-mix(in srgb, var(--primary, #2e6fd9) 16%, var(--card, #ffffff));
@@ -214,9 +244,8 @@
             <span id="hdrSubtitle" class="hidden sm:inline text-xs text-[var(--muted-foreground)] font-medium tracking-wide">Օրվա հայկական խաչբառ</span>
           </div>
           <div class="flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-semibold shrink-0">
-            <span id="hdrPuzzleNum">#14</span>
+            <span id="hdrPuzzleNum">#16</span>
             <span id="hdrPuzzleDate" class="hidden sm:inline text-[var(--muted-foreground)] font-normal"></span>
-            <span id="hdrSolvedBadge" class="hidden"></span>
           </div>
           <span id="hdrSizeBadge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
         </div>
@@ -286,6 +315,23 @@
       </div>
     </header>
 
+    <!-- Option A: Sub-Header Eastern / Western Dialect Switcher + Daily 0/2..2/2 Badge -->
+    <div id="dialectBar" class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-10">
+      <div class="max-w-5xl mx-auto px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2">
+        <div class="flex-1 sm:flex-none sm:w-[360px] grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--secondary)]" role="tablist" aria-label="Armenian dialect switcher">
+          <button id="tabEastern" type="button" role="tab" aria-selected="true" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-bold transition dialect-tab-active">
+            <span id="tabEasternLabel" class="truncate">Արևելահայերեն</span>
+            <span id="tabEasternStatus" class="shrink-0 flex items-center"></span>
+          </button>
+          <button id="tabWestern" type="button" role="tab" aria-selected="false" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-bold transition dialect-tab-idle">
+            <span id="tabWesternLabel" class="truncate">Արեւմտահայերէն</span>
+            <span id="tabWesternStatus" class="shrink-0 flex items-center"></span>
+          </button>
+        </div>
+        <div id="dailyProgressBadge" class="shrink-0 px-2 py-1 rounded-md text-xs font-mono font-bold border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] tabular-nums">0/2</div>
+      </div>
+    </div>
+
     <!-- Status / Toast Banner -->
     <div id="statusBanner" class="hidden shrink-0 border-b border-[var(--border)] bg-[var(--card)]">
       <div class="max-w-5xl mx-auto px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
@@ -350,7 +396,7 @@
           </button>
         </div>
 
-        <!-- Standard Armenian Phonetic Keyboard (BARDL 4x10 — always Armenian!) -->
+        <!-- Standard Armenian Phonetic Keyboard (BARDL 4x10 — adapts ԵՒ / Ւ per dialect) -->
         <div id="keyboardWrap" class="shrink-0 w-full bg-[var(--background)] px-1 pt-1.5 pb-2 md:px-0 md:pt-3 md:pb-0">
           <div class="hidden md:flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
             <span id="kbCaption">Հայերեն ֆոնետիկ ստեղնաշար (ՈՒ և ԵՒ = 1 վանդակ)</span>
@@ -406,7 +452,7 @@
     </div>
   </div>
 
-  <!-- Solved & Wordle-Style Share Modal -->
+  <!-- Solved & Share Modal -->
   <div id="solvedModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full max-w-md max-h-[92dvh] rounded-t-2xl sm:rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
@@ -419,7 +465,7 @@
         </div>
         <button data-close-modal="solvedModal" type="button" class="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
       </div>
-      <div class="p-4 overflow-y-auto thin-scroll space-y-4">
+      <div class="p-4 overflow-y-auto thin-scroll space-y-3.5">
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
             <div id="solvedTimeVal" class="text-lg font-bold font-mono tabular-nums">0:00</div>
@@ -448,8 +494,12 @@
           <button id="btnNativeShare" type="button" class="hidden py-2.5 px-4 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-bold">Կիսվել</button>
         </div>
 
+        <!-- Prompt to play the other dialect OR celebrate 2/2 completion -->
+        <button id="btnPlayOtherDialect" type="button" class="hidden w-full py-2.5 px-4 rounded-lg border border-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--primary)] text-xs font-bold transition"></button>
+        <div id="bothSolvedCallout" class="hidden px-3 py-2 rounded-lg text-center text-xs font-bold badge-success"></div>
+
         <div class="flex items-center justify-center px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
-          <span class="text-[var(--muted-foreground)]"><span id="lblNextIn">Հաջորդ խաչբառը՝</span> <strong id="solvedCountdown" class="font-mono text-[var(--foreground)]">--:--:--</strong></span>
+          <span class="text-[var(--muted-foreground)]"><span id="lblNextIn">Հաջորդ խաչբառերը՝</span> <strong id="solvedCountdown" class="font-mono text-[var(--foreground)]">--:--:--</strong></span>
         </div>
 
         <details class="rounded-lg border border-[var(--border)] bg-[var(--background)]">
@@ -482,7 +532,9 @@
         subtitle: "Օրվա հայկական խաչբառ",
         langBtn: "ՀԱՅ",
         langTitle: "Փոխել լեզուն (Հայերեն / English)",
-        archiveTip: "Բացել օրվա արխիվը",
+        eastTab: "Արևելահայերեն",
+        westTab: "Արեւմտահայերէն",
+        dailyCountTip: (n) => `Այսօր լուծված՝ ${n}/2`,
         pauseTip: "Դադարեցնել / Շարունակել ժամանակաչափը",
         pencil: "Մատիտ",
         pencilTip: "Մատիտի ռեժիմ (նախնական տառեր)",
@@ -511,7 +563,8 @@
         dirA: "Հ",
         dirD: "Ո",
         clueFlipTip: "Սեղմեք՝ փոխելու Հորիզոնական / Ուղղահայաց",
-        kbCaption: "Հայերեն ֆոնետիկ ստեղնաշար (ՈՒ և ԵՒ = 1 վանդակ)",
+        kbCaptionEast: "Հայերեն ֆոնետիկ ստեղնաշար (ՈՒ և ԵՒ = 1 վանդակ)",
+        kbCaptionWest: "Դասական ուղղագրութիւն (ՈՒ = 1 վանդակ, Ւ = առանձին տառ)",
         phoneticBar: (on) => `Ֆոնետիկ ստեղնաշար․ ${on ? 'ՄԻԱՑՎԱԾ' : 'ԱՆՋԱՏՎԱԾ'}`,
         pauseTitle: "Խաղը դադարեցված է",
         pauseDesc: "Ժամանակաչափը կանգնեցված է։ Պատրա՞ստ եք շարունակել։",
@@ -528,31 +581,32 @@
         stFastest: "Ամենաարագը",
         stAverage: "Միջին ժամանակը",
         stDist: "Լուծման ժամանակների բաշխում",
-        stBreakdown: (m, w) => `${m} Մինի · ${w} Շաբաթավերջ`,
+        stBreakdown: (e, w) => `${e} Արևել. · ${w} Արեւմտ.`,
         stShareCur: "Կիսվել ընթացիկ արդյունքով",
         buckets: ['< 1ր', '1–2ր', '2–4ր', '4–7ր', '7ր+'],
         solvedGoldHeading: "Ոսկե աստղ · Շնորհավորում ենք!",
         solvedDoneHeading: "Խաչբառը լուծված է!",
-        dailyLabel: (n) => `Օրվա #${n}`,
+        dailyLabel: (n, d) => d === 'western' ? `Օրուան #${n} · Արեւմտահայերէն` : `Օրվա #${n} · Արևելահայերեն`,
+        playOtherWest: "Խաղալ այսօրուան Արեւմտահայերէնը →",
+        playOtherEast: "Խաղալ այսօրվա Արևելահայերենը →",
+        bothSolvedText: "⭐⭐ Այսօրվա երկու խաչբառն էլ լուծված են (2/2)",
         lblSolvedTime: "Ժամանակ",
         lblSolvedStreak: "Շարք 🔥",
         lblSolvedAcc: "Անսխալ",
         lblShareTitle: "Կիսվելու արդյունք",
-        legendHtml: "<span>🟩 Անսխալ</span><span>🟨 Ստուգված</span><span>🟦 Բացված</span>",
         copyBtn: "Պատճենել արդյունքը",
         copiedBtn: "Պատճենված է!",
-        lblNextIn: "Հաջորդ խաչբառը՝",
+        lblNextIn: "Հաջորդ խաչբառերը՝",
         lblReviewSummary: "Դիտել բառերը",
         diffMap: { "Easy": "Հեշտ", "Medium": "Միջին", "Challenging": "Բարդ", "Weekend 7×7": "Շաբաթավերջ 7×7" },
         sizeMap: { "5×5 Mini": "5×5 Մինի", "7×7 Weekend": "7×7 Շաբաթավերջ" },
         months: ["Հնվ","Փտր","Մրտ","Ապր","Մյս","Հնս","Հլս","Օգս","Սպտ","Հկտ","Նյմ","Դեկ"],
-        weekdays: ["Կիր","Երկ","Երք","Չոր","Հնգ","Ուրբ","Շբթ"],
         helpTitle: "Ինչպես խաղալ",
         helpHtml: `
           <ul class="list-disc pl-5 space-y-2.5 text-[var(--foreground)]">
-            <li>Ամեն օր կեսգիշերին բացվում է <strong>մեկ նոր հայկական խաչբառ</strong>։</li>
+            <li>Ամեն օր կեսգիշերին բացվում է երկու նոր խաչբառ՝ <strong>Արևելահայերեն</strong> և <strong>Արեւմտահայերէն</strong>։</li>
             <li>Սեղմեք վանդակի վրա՝ տառ մուտքագրելու համար։ Կրկին սեղմեք ընտրված վանդակի վրա (կամ <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>)՝ <strong>Հորիզոնական ↔ Ուղղահայաց</strong> ուղղությունը փոխելու համար։</li>
-            <li><strong>ՈՒ</strong> և <strong>ԵՒ</strong> տառերը զբաղեցնում են <strong>մեկ վանդակ</strong>։</li>
+            <li><strong>ՈՒ</strong> (և արևելահայերենում <strong>ԵՒ</strong>) տառը զբաղեցնում է <strong>մեկ վանդակ</strong>։ Արեւմտահայերէնը գործածում է դասական ուղղագրութիւն (<strong>Ւ</strong>՝ առանձին տառ)։</li>
             <li>Լուծեք առանց «Ստուգել» կամ «Բացել» օգնությունների՝ <strong>⭐</strong> ստանալու համար։</li>
           </ul>
         `,
@@ -562,6 +616,9 @@
         subtitle: "The Daily Armenian Crossword",
         langBtn: "EN",
         langTitle: "Switch interface language (Armenian / English)",
+        eastTab: "Eastern",
+        westTab: "Western",
+        dailyCountTip: (n) => `Completed today: ${n}/2`,
         pauseTip: "Pause / Resume Timer",
         pencil: "Pencil",
         pencilTip: "Pencil Mode (tentative letters)",
@@ -590,7 +647,8 @@
         dirA: "A",
         dirD: "D",
         clueFlipTip: "Click to switch Across / Down",
-        kbCaption: "Standard Armenian Phonetic (ՈՒ & ԵՒ = 1 square)",
+        kbCaptionEast: "Armenian Phonetic (ՈՒ & ԵՒ = 1 square)",
+        kbCaptionWest: "Classical Orthography (ՈՒ = 1 square, Ւ = standalone)",
         phoneticBar: (on) => `Phonetic Typing: ${on ? 'ON' : 'OFF'}`,
         pauseTitle: "Game Paused",
         pauseDesc: "Your timer is paused. Ready to jump back in?",
@@ -607,31 +665,32 @@
         stFastest: "Fastest Solve",
         stAverage: "Average Solve",
         stDist: "Solve Time Distribution",
-        stBreakdown: (m, w) => `${m} Minis · ${w} Weekends`,
+        stBreakdown: (e, w) => `${e} Eastern · ${w} Western`,
         stShareCur: "Share Current Puzzle Result",
         buckets: ['< 1m', '1–2m', '2–4m', '4–7m', '7m+'],
         solvedGoldHeading: "Gold Star Solve!",
         solvedDoneHeading: "Puzzle Solved!",
-        dailyLabel: (n) => `Daily #${n}`,
+        dailyLabel: (n, d) => `Daily #${n} · ${d === 'western' ? 'Western' : 'Eastern'}`,
+        playOtherWest: "Play today's Western Armenian →",
+        playOtherEast: "Play today's Eastern Armenian →",
+        bothSolvedText: "⭐⭐ Both daily puzzles solved today! (2/2)",
         lblSolvedTime: "Solve Time",
         lblSolvedStreak: "Streak 🔥",
         lblSolvedAcc: "Clean Cells",
         lblShareTitle: "Shareable Result",
-        legendHtml: "<span>🟩 Clean</span><span>🟨 Checked</span><span>🟦 Revealed</span>",
         copyBtn: "Copy Result",
         copiedBtn: "Copied to Clipboard!",
-        lblNextIn: "Next daily puzzle in",
+        lblNextIn: "Next daily puzzles in",
         lblReviewSummary: "Review Answers",
         diffMap: { "Easy": "Easy", "Medium": "Medium", "Challenging": "Challenging", "Weekend 7×7": "Weekend 7×7" },
         sizeMap: { "5×5 Mini": "5×5 Mini", "7×7 Weekend": "7×7 Weekend" },
         months: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
-        weekdays: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
         helpTitle: "How to Play",
         helpHtml: `
           <ul class="list-disc pl-5 space-y-2.5 text-[var(--foreground)]">
-            <li><strong>One new Armenian crossword</strong> unlocks every day at midnight.</li>
+            <li>Two new crosswords unlock every day at midnight: <strong>Eastern</strong> and <strong>Western Armenian</strong>.</li>
             <li>Tap a square to type. Tap the selected square again (or press <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>) to switch <strong>Across ↔ Down</strong>.</li>
-            <li><strong>ՈՒ</strong> and <strong>ԵՒ</strong> each fit in <strong>one square</strong>.</li>
+            <li><strong>ՈՒ</strong> (and <strong>ԵՒ</strong> in Eastern) fits in <strong>one square</strong>. Western Armenian uses Classical orthography (with standalone <strong>Ւ</strong>).</li>
             <li>Solve without Check or Reveal to earn a <strong>⭐</strong>.</li>
           </ul>
         `,
@@ -639,11 +698,11 @@
     };
 
     // =========================================================================
-    // 1. VERIFIED DAILY PUZZLE DATASET (14 distinct puzzles, 117 verified words)
+    // 1. VERIFIED DUAL DAILY DATASET (14 Eastern + 14 Western Armenian puzzles)
     // =========================================================================
-    const RAW_DATA = {"puzzles":[{"id":"daily-2026-12-08","n":1,"d":"2026-12-08","th":"Օրվա խաչբառ · «Քաղցր»","te":"Tuesday Mini · Kaghtsr","df":"Easy","sz":"5×5 Mini","g":["Կ Ա Ք Ա Վ","Ր # Ա # Զ","Կ Ա Ղ Ի Ն","Ի # Ց # Ո","Ն Ո Ր Ի Ց"]},{"id":"daily-2026-12-09","n":2,"d":"2026-12-09","th":"Օրվա խաչբառ · «Մասիս»","te":"Wednesday Mini · Masis","df":"Medium","sz":"5×5 Mini","g":["Մ Ա Ս Ի Ս","Ե # Մ # Խ","Տ Ա Բ Ա Տ","Ր # ՈՒ # Ո","Ո Ս Կ Ո Ր"]},{"id":"daily-2026-12-10","n":3,"d":"2026-12-10","th":"Օրվա խաչբառ · «Գառնի»","te":"Thursday Mini · Garni","df":"Medium","sz":"5×5 Mini","g":["Ա Ս Տ Ղ #","Յ # Ա # Ֆ","Գ Ա Ռ Ն Ի","Ի # Ե # Լ","# Ա Ր Ա Մ"]},{"id":"daily-2026-12-11","n":4,"d":"2026-12-11","th":"Օրվա խաչբառ · «Տավուշ»","te":"Friday Mini · Tavush","df":"Challenging","sz":"5×5 Mini","g":["# Ե Լ Ա Կ","Ա # Ա # Ա","Տ Ա Վ ՈՒ Շ","Ա # Ա # Ի","Մ Ի Շ Տ #"]},{"id":"daily-2026-12-12","n":5,"d":"2026-12-12","th":"Շաբաթ՝ «Պահարան»","te":"Saturday 7×7 · Paharan","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ա Յ Գ # Խ Ա Շ","Մ # Ա # Ո # ՈՒ","Պ Ա Հ Ա Ր Ա Ն","# Պ # Ր # Յ #","Ն Ա Վ Ա Ս Տ Ի","Ա # Ե # Ե # Ն","Վ Ա Ր # Խ Ա Չ"]},{"id":"daily-2026-12-13","n":6,"d":"2026-12-13","th":"Կիրակի՝ «Կաղամբ»","te":"Sunday 7×7 · Kaghamb","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ձ Գ Տ ՈՒ Մ # #","ՈՒ # Ե # Ո # #","Կ Ա Ղ Ա Մ Բ #","# Յ # Զ # Ա #","# Լ Ե Գ Ե Ն Դ","# # Ր # Զ # Ա","# # Բ Ա Ր Ձ Ր"]},{"id":"daily-2026-12-14","n":7,"d":"2026-12-14","th":"Օրվա խաչբառ · «Նարեկ»","te":"Monday Mini · Narek","df":"Easy","sz":"5×5 Mini","g":["Գ Դ Ա Լ #","Ի # Պ # Ն","Ն Ա Ր Ե Կ","Ի # Ե # Ա","# Բ Լ ՈՒ Ր"]},{"id":"daily-2026-12-15","n":8,"d":"2026-12-15","th":"Օրվա խաչբառ · «Արաքս»","te":"Tuesday Mini · Araks","df":"Easy","sz":"5×5 Mini","g":["Ա Լ Ի Ք #","Զ # Մ # Ա","Ա Ր Ա Ք Ս","Տ # Ս # Ե","# Պ Տ ՈՒ Ղ"]},{"id":"daily-2026-12-16","n":9,"d":"2026-12-16","th":"Օրվա խաչբառ · «Ճակատ»","te":"Wednesday Mini · Chakat","df":"Medium","sz":"5×5 Mini","g":["# Ս Ե Ր Մ","Օ # Ր # Ի","Ճ Ա Կ Ա Տ","Ա # Ա # Ք","Ռ Ի Թ Մ #"]},{"id":"daily-2026-12-17","n":10,"d":"2026-12-17","th":"Օրվա խաչբառ · «Անտառ»","te":"Thursday Mini · Antar","df":"Medium","sz":"5×5 Mini","g":["Կ Ի Ն Ո #","Ր # Ե # Ա","Ա Ն Տ Ա Ռ","Կ # Ե # Ա","# Ե Լ Ա Կ"]},{"id":"daily-2026-12-18","n":11,"d":"2026-12-18","th":"Օրվա խաչբառ · «Մասուր»","te":"Friday Mini · Masur","df":"Challenging","sz":"5×5 Mini","g":["Խ ՈՒ Մ Բ #","Ե # Ա # Ա","Լ ՈՒ Ս Ի Ն","Ք # ՈՒ # ՈՒ","# Ո Ր Ո Շ"]},{"id":"daily-2026-12-19","n":12,"d":"2026-12-19","th":"Շաբաթ՝ «Մագաղաթ»","te":"Saturday 7×7 · Magaghat","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Կ Ե Ս # Հ Ա Յ","Ա # Ա # Ո # Ո","Մ Ա Գ Ա Ղ Ա Թ","# Յ # Ն # Պ #","Կ Ո Մ Ի Տ Ա Ս","Ո # Ա # Ղ # Ի","Վ Ի Զ # Ա Յ Ս"]},{"id":"daily-2026-12-20","n":13,"d":"2026-12-20","th":"Կիրակի՝ «Քանդակ»","te":"Sunday 7×7 · Kandak","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ե Ր Ա Շ Տ # #","Լ # Յ # Ղ # #","Ք Ա Ն Դ Ա Կ #","# Յ # Ե # Ո #","# Ծ Ա Ռ ՈՒ Ղ Ի","# # Յ # Ղ # Ն","# # Ո Չ Ի Ն Չ"]},{"id":"daily-2026-12-21","n":14,"d":"2026-12-21","th":"Օրվա խաչբառ · «Տատիկ»","te":"Monday Mini · Tatik","df":"Easy","sz":"5×5 Mini","g":["Հ Ա Մ # #","Ո Ր Ա Կ #","Տ Ա Տ Ի Կ","# Գ Ի Ն Ի","# # Տ Ո Ն"]}],"words":{"ԿԱՔԱՎ":["կաքավ","kakav","Highland partridge celebrated in Komitas's famous song","Լեռնային թռչուն՝ Կոմիտասի հայտնի երգի հերոսը","AW"],"ԿԱՂԻՆ":["կաղին","kaghin","Fruit of the oak tree (acorn)","Կաղնու ծառի պտուղը","AW"],"ՆՈՐԻՑ":["նորից","norits","Once more, again","Եվս մեկ անգամ՝ կրկին","AW"],"ԿՐԿԻՆ":["կրկին","krkin","A second time; over again","Երկրորդ անգամ՝ նորից","AW"],"ՔԱՂՑՐ":["քաղցր","kaghtsr","Tasting of honey or ripe apricot","Մեղրի կամ հասած ծիրանի համ ունեցող","AW"],"ՎԶՆՈՑ":["վզնոց","vznots","Jewelry worn around the neck","Վզին կրելու զարդ","AW"],"ՄԱՍԻՍ":["Մասիս","Masis","Traditional Armenian name for Greater Ararat","Մեծ Արարատի հայկական պատմական անվանումը","BWP"],"ՏԱԲԱՏ":["տաբատ","tabat","Garment worn on the lower body (trousers)","Մարմնի ստորին մասի հագուստ","AW"],"ՈՍԿՈՐ":["ոսկոր","oskor","Hard tissue that forms the skeleton","Կմախքը կազմող կարծր հյուսվածք","AWS"],"ՄԵՏՐՈ":["մետրո","metro","Yerevan's Karen Demirchyan underground railway","Երևանի Կարեն Դեմիրճյանի անվան ստորգետնյա երկաթուղին","AW"],"ՍՄԲՈՒԿ":["սմբուկ","smbuk","Purple vegetable roasted beside khorovats","Խորովածի կողքին կրակի վրա խորովվող մանուշակագույն բանջարեղեն","AW"],"ՍԽՏՈՐ":["սխտոր","skhtor","Pungent spice essential to khash","Խաշի անբաժանելի կծու համեմունքը","AW"],"ԱՍՏՂ":["աստղ","astgh","Shining celestial body in the night sky","Գիշերային երկնքում փայլող լուսատու","AWS"],"ԳԱՌՆԻ":["Գառնի","Garni","Kotayk site of Armenia's 1st-century pagan temple","Կոտայքի մարզի՝ 1-ին դարի հեթանոսական տաճարի վայրը","BWP"],"ԱՐԱՄ":["Արամ","Aram","First name of composer Khachaturian","Կոմպոզիտոր Խաչատրյանի անունը","BWP"],"ԱՅԳԻ":["այգի","aygi","Orchard or leafy park with trees and flowers","Ծառերով ու ծաղիկներով մշակված տարածք կամ զբոսայգի","AW"],"ՏԱՌԵՐ":["տառեր","tarer","The letters created by Mesrop Mashtots in 405 CE","Մեսրոպ Մաշտոցի՝ 405 թ․ ստեղծած գրերը","AW"],"ՖԻԼՄ":["ֆիլմ","film","Motion picture shown in a cinema","Կինոթատրոնում ցուցադրվող կինոնկար","AW"],"ԵԼԱԿ":["ելակ","elak","Fragrant red berry of early summer","Վաղ ամռան կարմիր բուրավետ հատապտուղ","AW"],"ՏԱՎՈՒՇ":["Տավուշ","Tavush","Forested northeastern province of Dilijan and Ijevan","Դիլիջանի և Իջևանի՝ անտառապատ հյուսիսարևելյան մարզը","BWP"],"ՄԻՇՏ":["միշտ","misht","At all times; forever","Ամեն ժամանակ՝ շարունակ","AW"],"ԼԱՎԱՇ":["լավաշ","lavash","Paper-thin UNESCO-listed Armenian flatbread baked in a tonir","Թոնրում թխվող, ՅՈՒՆԵՍԿՕ-ի ցանկում ներառված բարակ հայկական հաց","BW"],"ԿԱՇԻ":["կաշի","kashi","Tanned animal hide used for traditional boots","Մշակված կենդանական մաշկ՝ ավանդական կոշիկների համար","AWS"],"ԱՏԱՄ":["ատամ","atam","White enamel piece inside the mouth","Բերանի խոռոչում գտնվող սպիտակ ոսկրային գոյացություն","AWS"],"ԱՅԳ":["այգ","ayg","Dawn, the first light of morning","Արշալույս՝ առավոտի առաջին լույսը","AW"],"ԽԱՇ":["խաշ","khash","Traditional winter morning broth eaten with dry lavash","Չոր լավաշով ուտվող՝ ձմեռային առավոտյան հայկական ավանդական ուտեստ","BW"],"ՊԱՀԱՐԱՆ":["պահարան","paharan","Cabinet or wardrobe for storing books or clothes","Գրքեր կամ հագուստ պահելու կահույք","AW"],"ՆԱՎԱՍՏԻ":["նավաստի","navasti","Member of a ship's crew sailing the sea","Ծովով նավարկող նավի անձնակազմի անդամ","AW"],"ՎԱՐ":["վար","var","Downward direction; also tilling soil","Դեպի ներքև ուղղություն, նաև հողի մշակում","AW"],"ԽԱՉ":["խաչ","khach","Christian symbol carved onto medieval khachkars","Միջնադարյան խաչքարերի վրա քանդակված քրիստոնեական խորհրդանիշ","AW"],"ԱՄՊ":["ամպ","amp","Drifting mass of mist in the sky above Aragats","Արագածի վերևում՝ երկնքում լողացող գոլորշու կուտակում","AWS"],"ԳԱՀ":["գահ","gah","Ceremonial throne of a monarch","Թագավորական հանդիսավոր նստավայր","AW"],"ԽՈՐ":["խոր","khor","Deep—first word of «___ Virap» monastery","Մեծ խորություն ունեցող («___ Վիրապ» վանքի անվան առաջին բառը)","AW"],"ՇՈՒՆ":["շուն","shun","Loyal four-legged companion—such as the Armenian Gampr","Մարդու հավատարիմ չորքոտանի բարեկամը, օրինակ՝ հայկական գամփռը","AWS"],"ԱՊԱ":["ապա","apa","Afterwards, then","Հետո, այնուհետև","AW"],"ԱՐԱ":["Արա","Ara","Legendary king «___ the Handsome» of Armenian myth","«___ Գեղեցիկ»՝ հայկական հին ավանդազրույցի արքան","BWP"],"ԱՅՏ":["այտ","ayt","Side of the face (cheek)","Դեմքի կողմնային մասը","AW"],"ՆԱՎ":["նավ","nav","Water vessel—Noah's Ark was a legendary one","Ջրային փոխադրամիջոց, որպիսին էր Նոյի տապանը","AW"],"ՎԵՐ":["վեր","ver","Upward direction","Դեպի բարձր ուղղություն՝ վերև","AW"],"ՍԵԽ":["սեխ","sekh","Fragrant sweet golden summer melon","Ամառային բուրավետ, քաղցր ոսկեգույն պտուղ","AW"],"ԻՆՉ":["ինչ","inch","Question word asking about a thing ('what')","Առարկայի մասին հարցական բառ","AWS"],"ՁԳՏՈՒՄ":["ձգտում","dzgtum","Inner drive or ambition toward a goal","Նպատակին հասնելու ներքին ցանկություն և ջանք","AW"],"ԿԱՂԱՄԲ":["կաղամբ","kaghamb","Leafy vegetable used to wrap winter tolma","Ձմեռային տոլմա փաթաթելու տերևավոր բանջարեղեն","AW"],"ԼԵԳԵՆԴ":["լեգենդ","legend","Ancient tale handed down through generations","Սերնդեսերունդ փոխանցված հին ավանդություն","AW"],"ԲԱՐՁՐ":["բարձր","bardzr","Lofty in height, like Mount Ararat","Մեծ բարձրություն ունեցող՝ Արարատ լեռան պես","AW"],"ՁՈՒԿ":["ձուկ","dzuk","Aquatic creature—Sevan's ishkhan trout is a famed one","Ջրային կենդանի, որի հռչակավոր տեսակներից է Սևանի իշխանը","AWS"],"ՏԵՂ":["տեղ","tegh","Spot, site, or location","Վայր, տարածություն","AW"],"ՄՈՄ":["մոմ","mom","Beeswax taper lit inside a church","Եկեղեցում վառվող մեղրամոմե լույսի ձողիկ","AW"],"ԱՅԼ":["այլ","ayl","Different, another","Ուրիշ, տարբեր","AWS"],"ԱԶԳ":["ազգ","azg","People united by a shared language and culture","Ընդհանուր լեզվով ու մշակույթով միավորված ժողովուրդ","AW"],"ԲԱՆ":["բան","ban","Thing or matter («___ չկա» means 'no problem')","Առարկա կամ գործ («___ չկա» արտահայտության մեջ)","AW"],"ԵՐԲ":["երբ","erb","Question word asking about time ('when')","Ժամանակի մասին հարցական բառ","AWS"],"ԵԶՐ":["եզր","ezr","Outer edge or border","Ծայր, սահմանագիծ","AW"],"ԴԱՐ":["դար","dar","Span of one hundred years","Հարյուր տարվա ժամանակաշրջան՝ հարյուրամյակ","AW"],"ԳԴԱԼ":["գդալ","gdal","Utensil for eating matsun or spas soup","Մածուն կամ սպաս ուտելու սպասք","AW"],"ՆԱՐԵԿ":["Նարեկ","Narek","Grigor Narekatsi's famed medieval 'Book of Lamentations'","Գրիգոր Նարեկացու հռչակավոր միջնադարյան աղոթամատյանը","BWP"],"ԲԼՈՒՐ":["բլուր","blur","Gentle hill, like Tsitsernakaberd","Ոչ շատ բարձր բնական բարձունք՝ Ծիծեռնակաբերդի նման","AW"],"ԳԻՆԻ":["գինի","gini","Grape beverage whose oldest winery was found in Areni cave","Խաղողից պատրաստվող ըմպելիք, որի աշխարհի ամենահին գինեգործարանը գտնվել է Արենիի քարանձավում","AW"],"ԱՊՐԵԼ":["ապրել","aprel","To live and exist","Կյանք վարել՝ գոյություն ունենալ","AWS"],"ՆԿԱՐ":["նկար","nkar","Painted artwork, such as a Martiros Saryan canvas","Գեղարվեստական պատկեր՝ օրինակ Մարտիրոս Սարյանի կտավը","AW"],"ԱԼԻՔ":["ալիք","alik","Rolling ripple across Lake Sevan","Սևանա լճի մակերևույթով գլորվող ջրի տատանում","AW"],"ԱՐԱՔՍ":["Արաքս","Araks","Storied river flowing along Armenia's southern border","Հայաստանի հարավային սահմանով հոսող նշանավոր գետը","BWP"],"ՊՏՈՒՂ":["պտուղ","ptugh","Fruit ripening on an orchard tree","Այգու ծառի վրա հասունացող միրգ","AWS"],"ԱԶԱՏ":["ազատ","azat","Free and independent","Անկախ, ոչ կախյալ","AW"],"ԻՄԱՍՏ":["իմաստ","imast","Core meaning or significance","Բովանդակություն, նշանակություն","AW"],"ԱՍԵՂ":["ասեղ","asegh","Sharp metal tool used for sewing","Կարելու սուր մետաղյա գործիք","AW"],"ՍԵՐՄ":["սերմ","serm","Grain planted in soil to grow a plant","Հողում ցանվող բույսի բազմացման հատիկ","AWS"],"ՃԱԿԱՏ":["ճակատ","chakat","Upper part of the face (forehead); also a battlefront","Դեմքի վերին մասը, նաև ռազմաճակատ","AW"],"ՌԻԹՄ":["ռիթմ","ritm","Steady measured beat of a dhol drum","Դհոլի կամ երաժշտության չափավոր կրկնվող զարկը","AW"],"ԵՐԿԱԹ":["երկաթ","erkat","Strong metal forged by blacksmiths","Ամուր մետաղ՝ դարբինների հիմնական հումքը","AW"],"ՄԻՏՔ":["միտք","mitk","An idea or reflection","Գաղափար, խորհուրդ","AW"],"ՕՃԱՌ":["օճառ","ochar","Cleansing bar used for washing hands","Ձեռքերը լվանալու մաքրող միջոց","AW"],"ԿԻՆՈ":["կինո","kino","The art of film—think Sergei Parajanov's 'The Color of Pomegranates'","Ֆիլմերի արվեստը՝ ինչպես Սերգեյ Փարաջանովի «Նռան գույնը»","AW"],"ԱՆՏԱՌ":["անտառ","antar","Dense woodland, such as Dilijan National Park","Ծառերով խիտ ծածկված տարածք՝ օրինակ Դիլիջանի ազգային պարկը","AWS"],"ԿՐԱԿ":["կրակ","krak","Blazing flame leaped over during Trndez","Բոց և ջերմություն տվող այրում, որի վրայով թռչում են Տրնդեզին","AWS"],"ՆԵՏԵԼ":["նետել","netel","To toss or throw away","Ձեռքից հեռու գցել","AWS"],"ԱՌԱԿ":["առակ","arak","Short moral fable, like those of Mkhitar Gosh","Խրատական փոքրիկ պատմություն՝ Մխիթար Գոշի գործերի պես","AW"],"ԽՈՒՄԲ":["խումբ","khumb","Team, ensemble, or gathering of people","Միավորված մարդկանց խումբ կամ համույթ","AW"],"ԼՈՒՍԻՆ":["լուսին","lusin","Earth's natural satellite shining over Sevan at night","Երկրի բնական արբանյակը, որ գիշերը լուսավորում է Սևանը","AWS"],"ՈՐՈՇ":["որոշ","orosh","Certain or some (not all)","Մի քանի, ոչ բոլոր","AWS"],"ԽԵԼՔ":["խելք","khelk","Reason, intellect, and wit","Բանականություն, միտք","AW"],"ՄԱՍՈՒՐ":["մասուր","masur","Vitamin-rich red fruit of wild rose (rosehip)","Վայրի վարդի կարմիր վիտամինառատ պտուղը","AW"],"ԱՆՈՒՇ":["անուշ","anush","Sweet and pleasant; also Armen Tigranian's famed opera","Քաղցր, հաճելի՝ նաև Արմեն Տիգրանյանի հայտնի օպերան","AW"],"ԿԵՍ":["կես","kes","One of two equal halves (1/2)","Ամբողջի երկու հավասար մասերից մեկը","AW"],"ՀԱՅ":["հայ","hay","Member of the Armenian people","Հայաստանի հիմնական ժողովրդի ներկայացուցիչ","AW"],"ՄԱԳԱՂԱԹ":["մագաղաթ","magaghat","Parchment used for medieval Armenian manuscripts","Միջնադարյան հայկական ձեռագրերի գրության նյութը","AW"],"ԿՈՄԻՏԱՍ":["Կոմիտաս","Komitas","Vardapet who founded the Armenian national school of music","Հայ ազգային երաժշտական դպրոցի հիմնադիր վարդապետը","BWP"],"ՎԻԶ":["վիզ","viz","Part of the body connecting head to torso","Գլուխը իրանին միացնող մարմնի մասը","AWS"],"ԱՅՍ":["այս","ays","Demonstrative pronoun pointing to something nearby ('this')","Մոտիկ առարկա ցույց տվող դերանուն","AWS"],"ԿԱՄ":["կամ","kam","Conjunction expressing a choice ('or')","Ընտրություն ցույց տվող շաղկապ","AW"],"ՍԱԳ":["սագ","sag","Large swimming waterfowl bigger than a duck","Բադից խոշոր ջրլող թռչուն","AW"],"ՀՈՂ":["հող","hogh","Fertile top layer of the earth","Երկրի մակերևույթի բերրի շերտը","AWS"],"ՅՈԹ":["յոթ","yot","Number of days in a week (7)","Շաբաթվա օրերի քանակը (7)","AW"],"ԱՅՈ":["այո","ayo","Affirmative reply ('yes')","Հաստատական պատասխան","AW"],"ԱՆԻ":["Անի","Ani","Famed Bagratid capital known as the 'City of 1,001 Churches'","Բագրատունյաց հռչակավոր մայրաքաղաքը՝ «հազար ու մի եկեղեցիների քաղաքը»","BWP"],"ԿՈՎ":["կով","kov","Domestic dairy animal of highland pastures","Կաթ տվող ընտանի կենդանի","AW"],"ՄԱԶ":["մազ","maz","Fine strand growing on the head","Գլխի վրա աճող բարակ թելիկ","AWS"],"ՏՂԱ":["տղա","tgha","Male child or young man","Արական սեռի երեխա կամ պատանի","AW"],"ՍԻՍ":["Սիս","Sis","Traditional Armenian name for Little Ararat","Փոքր Արարատի պատմական հայկական անվանումը","BWP"],"ԵՐԱՇՏ":["երաշտ","erasht","Long dry, rainless hot spell","Երկարատև անանձրև շոգ եղանակ","AW"],"ՔԱՆԴԱԿ":["քանդակ","kandak","Three-dimensional sculpture carved from stone or metal","Քարից կամ մետաղից ստեղծված ծավալային արվեստի գործ","AW"],"ԾԱՌՈՒՂԻ":["ծառուղի","tsarughi","Path or boulevard lined with trees on both sides","Երկու կողմից ծառերով զարդարված ճանապարհ","AW"],"ՈՉԻՆՉ":["ոչինչ","vochinch","Nothing at all; also 'no worries!'","Ոչ մի բան, նաև՝ «հոգ չէ»","AW"],"ԵԼՔ":["ելք","elk","Way out or exit","Դուրս գալու տեղ","AW"],"ԱՅՆ":["այն","ayn","Demonstrative pronoun pointing to something distant ('that')","Հեռու առարկա ցույց տվող դերանուն","AWS"],"ԱՅԾ":["այծ","ayts","Horned mountain or domestic goat","Լեռնային կամ ընտանի կոտոշավոր կենդանի","AW"],"ԴԵՌ":["դեռ","der","Still or yet, up to now","Մինչև հիմա՝ տակավին","AW"],"ԿՈՂ":["կող","kogh","Curved rib bone of the chest","Կրծքավանդակի կոր ոսկոր","AW"],"ՈՒՂԻ":["ուղի","ughi","Path, road, or course","Ճանապարհ, ընթացք","AW"],"ՀԱՄ":["համ","ham","Flavor of food («___ով» means delicious!)","Սննդի համային հատկություն («___ով»՝ ախորժելի)","AW"],"ՈՐԱԿ":["որակ","orak","Standard of excellence or quality","Առարկայի արժանիքների ու հատկանիշների ամբողջություն","AW"],"ՏԱՏԻԿ":["տատիկ","tatik","A parent's mother (beloved grandmother)","Ծնողի մայրը՝ սիրելի տատ","AW"],"ՏՈՆ":["տոն","ton","Joyful festival day, such as Vardavar","Ուրախ հանդիսավոր օր՝ օրինակ Վարդավառը","AW"],"ՀՈՏ":["հոտ","hot","Aroma sensed by the nose, as of fresh coffee","Քթով զգացվող բույր՝ օրինակ թարմ սուրճի","AW"],"ԱՐԱԳ":["արագ","arag","Moving at high speed (swift)","Մեծ արագությամբ շարժվող","AW"],"ՄԱՏԻՏ":["մատիտ","matit","Graphite writing or drawing tool (pencil)","Գրաֆիտե ձողիկով գրելու կամ նկարելու գործիք","AW"],"ԿԻՆ":["կին","kin","Adult female person; also wife","Իգական սեռի չափահաս մարդ, նաև ամուսնու կինը","AWS"]}};
+    const DUAL_DATA = {"eastern":{"puzzles":[{"id":"daily-2026-12-08","n":1,"d":"2026-12-08","th":"Օրվա խաչբառ · «Քաղցր»","te":"Tuesday Mini · Kaghtsr","df":"Easy","sz":"5×5 Mini","g":["Կ Ա Ք Ա Վ","Ր # Ա # Զ","Կ Ա Ղ Ի Ն","Ի # Ց # Ո","Ն Ո Ր Ի Ց"]},{"id":"daily-2026-12-09","n":2,"d":"2026-12-09","th":"Օրվա խաչբառ · «Մասիս»","te":"Wednesday Mini · Masis","df":"Medium","sz":"5×5 Mini","g":["Մ Ա Ս Ի Ս","Ե # Մ # Խ","Տ Ա Բ Ա Տ","Ր # ՈՒ # Ո","Ո Ս Կ Ո Ր"]},{"id":"daily-2026-12-10","n":3,"d":"2026-12-10","th":"Օրվա խաչբառ · «Գառնի»","te":"Thursday Mini · Garni","df":"Medium","sz":"5×5 Mini","g":["Ա Ս Տ Ղ #","Յ # Ա # Ֆ","Գ Ա Ռ Ն Ի","Ի # Ե # Լ","# Ա Ր Ա Մ"]},{"id":"daily-2026-12-11","n":4,"d":"2026-12-11","th":"Օրվա խաչբառ · «Տավուշ»","te":"Friday Mini · Tavush","df":"Challenging","sz":"5×5 Mini","g":["# Ե Լ Ա Կ","Ա # Ա # Ա","Տ Ա Վ ՈՒ Շ","Ա # Ա # Ի","Մ Ի Շ Տ #"]},{"id":"daily-2026-12-12","n":5,"d":"2026-12-12","th":"Շաբաթ՝ «Պահարան»","te":"Saturday 7×7 · Paharan","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ա Յ Գ # Խ Ա Շ","Մ # Ա # Ո # ՈՒ","Պ Ա Հ Ա Ր Ա Ն","# Պ # Ր # Յ #","Ն Ա Վ Ա Ս Տ Ի","Ա # Ե # Ե # Ն","Վ Ա Ր # Խ Ա Չ"]},{"id":"daily-2026-12-13","n":6,"d":"2026-12-13","th":"Կիրակի՝ «Կաղամբ»","te":"Sunday 7×7 · Kaghamb","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ձ Գ Տ ՈՒ Մ # #","ՈՒ # Ե # Ո # #","Կ Ա Ղ Ա Մ Բ #","# Յ # Զ # Ա #","# Լ Ե Գ Ե Ն Դ","# # Ր # Զ # Ա","# # Բ Ա Ր Ձ Ր"]},{"id":"daily-2026-12-14","n":7,"d":"2026-12-14","th":"Օրվա խաչբառ · «Նարեկ»","te":"Monday Mini · Narek","df":"Easy","sz":"5×5 Mini","g":["Գ Դ Ա Լ #","Ի # Պ # Ն","Ն Ա Ր Ե Կ","Ի # Ե # Ա","# Բ Լ ՈՒ Ր"]},{"id":"daily-2026-12-15","n":8,"d":"2026-12-15","th":"Օրվա խաչբառ · «Արաքս»","te":"Tuesday Mini · Araks","df":"Easy","sz":"5×5 Mini","g":["Ա Լ Ի Ք #","Զ # Մ # Ա","Ա Ր Ա Ք Ս","Տ # Ս # Ե","# Պ Տ ՈՒ Ղ"]},{"id":"daily-2026-12-16","n":9,"d":"2026-12-16","th":"Օրվա խաչբառ · «Ճակատ»","te":"Wednesday Mini · Chakat","df":"Medium","sz":"5×5 Mini","g":["# Ս Ե Ր Մ","Օ # Ր # Ի","Ճ Ա Կ Ա Տ","Ա # Ա # Ք","Ռ Ի Թ Մ #"]},{"id":"daily-2026-12-17","n":10,"d":"2026-12-17","th":"Օրվա խաչբառ · «Անտառ»","te":"Thursday Mini · Antar","df":"Medium","sz":"5×5 Mini","g":["Կ Ի Ն Ո #","Ր # Ե # Ա","Ա Ն Տ Ա Ռ","Կ # Ե # Ա","# Ե Լ Ա Կ"]},{"id":"daily-2026-12-18","n":11,"d":"2026-12-18","th":"Օրվա խաչբառ · «Մասուր»","te":"Friday Mini · Masur","df":"Challenging","sz":"5×5 Mini","g":["Խ ՈՒ Մ Բ #","Ե # Ա # Ա","Լ ՈՒ Ս Ի Ն","Ք # ՈՒ # ՈՒ","# Ո Ր Ո Շ"]},{"id":"daily-2026-12-19","n":12,"d":"2026-12-19","th":"Շաբաթ՝ «Մագաղաթ»","te":"Saturday 7×7 · Magaghat","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Կ Ե Ս # Հ Ա Յ","Ա # Ա # Ո # Ո","Մ Ա Գ Ա Ղ Ա Թ","# Յ # Ն # Պ #","Կ Ո Մ Ի Տ Ա Ս","Ո # Ա # Ղ # Ի","Վ Ի Զ # Ա Յ Ս"]},{"id":"daily-2026-12-20","n":13,"d":"2026-12-20","th":"Կիրակի՝ «Քանդակ»","te":"Sunday 7×7 · Kandak","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ե Ր Ա Շ Տ # #","Լ # Յ # Ղ # #","Ք Ա Ն Դ Ա Կ #","# Յ # Ե # Ո #","# Ծ Ա Ռ ՈՒ Ղ Ի","# # Յ # Ղ # Ն","# # Ո Չ Ի Ն Չ"]},{"id":"daily-2026-12-21","n":14,"d":"2026-12-21","th":"Օրվա խաչբառ · «Տատիկ»","te":"Monday Mini · Tatik","df":"Easy","sz":"5×5 Mini","g":["Հ Ա Մ # #","Ո Ր Ա Կ #","Տ Ա Տ Ի Կ","# Գ Ի Ն Ի","# # Տ Ո Ն"]}],"words":{"ԿԱՔԱՎ":["կաքավ","kakav","Highland partridge celebrated in Komitas's famous song","Լեռնային թռչուն՝ Կոմիտասի հայտնի երգի հերոսը","AW"],"ԿԱՂԻՆ":["կաղին","kaghin","Fruit of the oak tree (acorn)","Կաղնու ծառի պտուղը","AW"],"ՆՈՐԻՑ":["նորից","norits","Once more, again","Եվս մեկ անգամ՝ կրկին","AW"],"ԿՐԿԻՆ":["կրկին","krkin","A second time; over again","Երկրորդ անգամ՝ նորից","AW"],"ՔԱՂՑՐ":["քաղցր","kaghtsr","Tasting of honey or ripe apricot","Մեղրի կամ հասած ծիրանի համ ունեցող","AW"],"ՎԶՆՈՑ":["վզնոց","vznots","Jewelry worn around the neck","Վզին կրելու զարդ","AW"],"ՄԱՍԻՍ":["Մասիս","Masis","Traditional Armenian name for Greater Ararat","Մեծ Արարատի հայկական պատմական անվանումը","BWP"],"ՏԱԲԱՏ":["տաբատ","tabat","Garment worn on the lower body (trousers)","Մարմնի ստորին մասի հագուստ","AW"],"ՈՍԿՈՐ":["ոսկոր","oskor","Hard tissue that forms the skeleton","Կմախքը կազմող կարծր հյուսվածք","AWS"],"ՄԵՏՐՈ":["մետրո","metro","Yerevan's Karen Demirchyan underground railway","Երևանի Կարեն Դեմիրճյանի անվան ստորգետնյա երկաթուղին","AW"],"ՍՄԲՈՒԿ":["սմբուկ","smbuk","Purple vegetable roasted beside khorovats","Խորովածի կողքին կրակի վրա խորովվող մանուշակագույն բանջարեղեն","AW"],"ՍԽՏՈՐ":["սխտոր","skhtor","Pungent spice essential to khash","Խաշի անբաժանելի կծու համեմունքը","AW"],"ԱՍՏՂ":["աստղ","astgh","Shining celestial body in the night sky","Գիշերային երկնքում փայլող լուսատու","AWS"],"ԳԱՌՆԻ":["Գառնի","Garni","Kotayk site of Armenia's 1st-century pagan temple","Կոտայքի մարզի՝ 1-ին դարի հեթանոսական տաճարի վայրը","BWP"],"ԱՐԱՄ":["Արամ","Aram","First name of composer Khachaturian","Կոմպոզիտոր Խաչատրյանի անունը","BWP"],"ԱՅԳԻ":["այգի","aygi","Orchard or leafy park with trees and flowers","Ծառերով ու ծաղիկներով մշակված տարածք կամ զբոսայգի","AW"],"ՏԱՌԵՐ":["տառեր","tarer","The letters created by Mesrop Mashtots in 405 CE","Մեսրոպ Մաշտոցի՝ 405 թ․ ստեղծած գրերը","AW"],"ՖԻԼՄ":["ֆիլմ","film","Motion picture shown in a cinema","Կինոթատրոնում ցուցադրվող կինոնկար","AW"],"ԵԼԱԿ":["ելակ","elak","Fragrant red berry of early summer","Վաղ ամռան կարմիր բուրավետ հատապտուղ","AW"],"ՏԱՎՈՒՇ":["Տավուշ","Tavush","Forested northeastern province of Dilijan and Ijevan","Դիլիջանի և Իջևանի՝ անտառապատ հյուսիսարևելյան մարզը","BWP"],"ՄԻՇՏ":["միշտ","misht","At all times; forever","Ամեն ժամանակ՝ շարունակ","AW"],"ԼԱՎԱՇ":["լավաշ","lavash","Paper-thin UNESCO-listed Armenian flatbread baked in a tonir","Թոնրում թխվող, ՅՈՒՆԵՍԿՕ-ի ցանկում ներառված բարակ հայկական հաց","BW"],"ԿԱՇԻ":["կաշի","kashi","Tanned animal hide used for traditional boots","Մշակված կենդանական մաշկ՝ ավանդական կոշիկների համար","AWS"],"ԱՏԱՄ":["ատամ","atam","White enamel piece inside the mouth","Բերանի խոռոչում գտնվող սպիտակ ոսկրային գոյացություն","AWS"],"ԱՅԳ":["այգ","ayg","Dawn, the first light of morning","Արշալույս՝ առավոտի առաջին լույսը","AW"],"ԽԱՇ":["խաշ","khash","Traditional winter morning broth eaten with dry lavash","Չոր լավաշով ուտվող՝ ձմեռային առավոտյան հայկական ավանդական ուտեստ","BW"],"ՊԱՀԱՐԱՆ":["պահարան","paharan","Cabinet or wardrobe for storing books or clothes","Գրքեր կամ հագուստ պահելու կահույք","AW"],"ՆԱՎԱՍՏԻ":["նավաստի","navasti","Member of a ship's crew sailing the sea","Ծովով նավարկող նավի անձնակազմի անդամ","AW"],"ՎԱՐ":["վար","var","Downward direction; also tilling soil","Դեպի ներքև ուղղություն, նաև հողի մշակում","AW"],"ԽԱՉ":["խաչ","khach","Christian symbol carved onto medieval khachkars","Միջնադարյան խաչքարերի վրա քանդակված քրիստոնեական խորհրդանիշ","AW"],"ԱՄՊ":["ամպ","amp","Drifting mass of mist in the sky above Aragats","Արագածի վերևում՝ երկնքում լողացող գոլորշու կուտակում","AWS"],"ԳԱՀ":["գահ","gah","Ceremonial throne of a monarch","Թագավորական հանդիսավոր նստավայր","AW"],"ԽՈՐ":["խոր","khor","Deep—first word of «___ Virap» monastery","Մեծ խորություն ունեցող («___ Վիրապ» վանքի անվան առաջին բառը)","AW"],"ՇՈՒՆ":["շուն","shun","Loyal four-legged companion—such as the Armenian Gampr","Մարդու հավատարիմ չորքոտանի բարեկամը, օրինակ՝ հայկական գամփռը","AWS"],"ԱՊԱ":["ապա","apa","Afterwards, then","Հետո, այնուհետև","AW"],"ԱՐԱ":["Արա","Ara","Legendary king «___ the Handsome» of Armenian myth","«___ Գեղեցիկ»՝ հայկական հին ավանդազրույցի արքան","BWP"],"ԱՅՏ":["այտ","ayt","Side of the face (cheek)","Դեմքի կողմնային մասը","AW"],"ՆԱՎ":["նավ","nav","Water vessel—Noah's Ark was a legendary one","Ջրային փոխադրամիջոց, որպիսին էր Նոյի տապանը","AW"],"ՎԵՐ":["վեր","ver","Upward direction","Դեպի բարձր ուղղություն՝ վերև","AW"],"ՍԵԽ":["սեխ","sekh","Fragrant sweet golden summer melon","Ամառային բուրավետ, քաղցր ոսկեգույն պտուղ","AW"],"ԻՆՉ":["ինչ","inch","Question word asking about a thing ('what')","Առարկայի մասին հարցական բառ","AWS"],"ՁԳՏՈՒՄ":["ձգտում","dzgtum","Inner drive or ambition toward a goal","Նպատակին հասնելու ներքին ցանկություն և ջանք","AW"],"ԿԱՂԱՄԲ":["կաղամբ","kaghamb","Leafy vegetable used to wrap winter tolma","Ձմեռային տոլմա փաթաթելու տերևավոր բանջարեղեն","AW"],"ԼԵԳԵՆԴ":["լեգենդ","legend","Ancient tale handed down through generations","Սերնդեսերունդ փոխանցված հին ավանդություն","AW"],"ԲԱՐՁՐ":["բարձր","bardzr","Lofty in height, like Mount Ararat","Մեծ բարձրություն ունեցող՝ Արարատ լեռան պես","AW"],"ՁՈՒԿ":["ձուկ","dzuk","Aquatic creature—Sevan's ishkhan trout is a famed one","Ջրային կենդանի, որի հռչակավոր տեսակներից է Սևանի իշխանը","AWS"],"ՏԵՂ":["տեղ","tegh","Spot, site, or location","Վայր, տարածություն","AW"],"ՄՈՄ":["մոմ","mom","Beeswax taper lit inside a church","Եկեղեցում վառվող մեղրամոմե լույսի ձողիկ","AW"],"ԱՅԼ":["այլ","ayl","Different, another","Ուրիշ, տարբեր","AWS"],"ԱԶԳ":["ազգ","azg","People united by a shared language and culture","Ընդհանուր լեզվով ու մշակույթով միավորված ժողովուրդ","AW"],"ԲԱՆ":["բան","ban","Thing or matter («___ չկա» means 'no problem')","Առարկա կամ գործ («___ չկա» արտահայտության մեջ)","AW"],"ԵՐԲ":["երբ","erb","Question word asking about time ('when')","Ժամանակի մասին հարցական բառ","AWS"],"ԵԶՐ":["եզր","ezr","Outer edge or border","Ծայր, սահմանագիծ","AW"],"ԴԱՐ":["դար","dar","Span of one hundred years","Հարյուր տարվա ժամանակաշրջան՝ հարյուրամյակ","AW"],"ԳԴԱԼ":["գդալ","gdal","Utensil for eating matsun or spas soup","Մածուն կամ սպաս ուտելու սպասք","AW"],"ՆԱՐԵԿ":["Նարեկ","Narek","Grigor Narekatsi's famed medieval 'Book of Lamentations'","Գրիգոր Նարեկացու հռչակավոր միջնադարյան աղոթամատյանը","BWP"],"ԲԼՈՒՐ":["բլուր","blur","Gentle hill, like Tsitsernakaberd","Ոչ շատ բարձր բնական բարձունք՝ Ծիծեռնակաբերդի նման","AW"],"ԳԻՆԻ":["գինի","gini","Grape beverage whose oldest winery was found in Areni cave","Խաղողից պատրաստվող ըմպելիք, որի աշխարհի ամենահին գինեգործարանը գտնվել է Արենիի քարանձավում","AW"],"ԱՊՐԵԼ":["ապրել","aprel","To live and exist","Կյանք վարել՝ գոյություն ունենալ","AWS"],"ՆԿԱՐ":["նկար","nkar","Painted artwork, such as a Martiros Saryan canvas","Գեղարվեստական պատկեր՝ օրինակ Մարտիրոս Սարյանի կտավը","AW"],"ԱԼԻՔ":["ալիք","alik","Rolling ripple across Lake Sevan","Սևանա լճի մակերևույթով գլորվող ջրի տատանում","AW"],"ԱՐԱՔՍ":["Արաքս","Araks","Storied river flowing along Armenia's southern border","Հայաստանի հարավային սահմանով հոսող նշանավոր գետը","BWP"],"ՊՏՈՒՂ":["պտուղ","ptugh","Fruit ripening on an orchard tree","Այգու ծառի վրա հասունացող միրգ","AWS"],"ԱԶԱՏ":["ազատ","azat","Free and independent","Անկախ, ոչ կախյալ","AW"],"ԻՄԱՍՏ":["իմաստ","imast","Core meaning or significance","Բովանդակություն, նշանակություն","AW"],"ԱՍԵՂ":["ասեղ","asegh","Sharp metal tool used for sewing","Կարելու սուր մետաղյա գործիք","AW"],"ՍԵՐՄ":["սերմ","serm","Grain planted in soil to grow a plant","Հողում ցանվող բույսի բազմացման հատիկ","AWS"],"ՃԱԿԱՏ":["ճակատ","chakat","Upper part of the face (forehead); also a battlefront","Դեմքի վերին մասը, նաև ռազմաճակատ","AW"],"ՌԻԹՄ":["ռիթմ","ritm","Steady measured beat of a dhol drum","Դհոլի կամ երաժշտության չափավոր կրկնվող զարկը","AW"],"ԵՐԿԱԹ":["երկաթ","erkat","Strong metal forged by blacksmiths","Ամուր մետաղ՝ դարբինների հիմնական հումքը","AW"],"ՄԻՏՔ":["միտք","mitk","An idea or reflection","Գաղափար, խորհուրդ","AW"],"ՕՃԱՌ":["օճառ","ochar","Cleansing bar used for washing hands","Ձեռքերը լվանալու մաքրող միջոց","AW"],"ԿԻՆՈ":["կինո","kino","The art of film—think Sergei Parajanov's 'The Color of Pomegranates'","Ֆիլմերի արվեստը՝ ինչպես Սերգեյ Փարաջանովի «Նռան գույնը»","AW"],"ԱՆՏԱՌ":["անտառ","antar","Dense woodland, such as Dilijan National Park","Ծառերով խիտ ծածկված տարածք՝ օրինակ Դիլիջանի ազգային պարկը","AWS"],"ԿՐԱԿ":["կրակ","krak","Blazing flame leaped over during Trndez","Բոց և ջերմություն տվող այրում, որի վրայով թռչում են Տրնդեզին","AWS"],"ՆԵՏԵԼ":["նետել","netel","To toss or throw away","Ձեռքից հեռու գցել","AWS"],"ԱՌԱԿ":["առակ","arak","Short moral fable, like those of Mkhitar Gosh","Խրատական փոքրիկ պատմություն՝ Մխիթար Գոշի գործերի պես","AW"],"ԽՈՒՄԲ":["խումբ","khumb","Team, ensemble, or gathering of people","Միավորված մարդկանց խումբ կամ համույթ","AW"],"ԼՈՒՍԻՆ":["լուսին","lusin","Earth's natural satellite shining over Sevan at night","Երկրի բնական արբանյակը, որ գիշերը լուսավորում է Սևանը","AWS"],"ՈՐՈՇ":["որոշ","orosh","Certain or some (not all)","Մի քանի, ոչ բոլոր","AWS"],"ԽԵԼՔ":["խելք","khelk","Reason, intellect, and wit","Բանականություն, միտք","AW"],"ՄԱՍՈՒՐ":["մասուր","masur","Vitamin-rich red fruit of wild rose (rosehip)","Վայրի վարդի կարմիր վիտամինառատ պտուղը","AW"],"ԱՆՈՒՇ":["անուշ","anush","Sweet and pleasant; also Armen Tigranian's famed opera","Քաղցր, հաճելի՝ նաև Արմեն Տիգրանյանի հայտնի օպերան","AW"],"ԿԵՍ":["կես","kes","One of two equal halves (1/2)","Ամբողջի երկու հավասար մասերից մեկը","AW"],"ՀԱՅ":["հայ","hay","Member of the Armenian people","Հայաստանի հիմնական ժողովրդի ներկայացուցիչ","AW"],"ՄԱԳԱՂԱԹ":["մագաղաթ","magaghat","Parchment used for medieval Armenian manuscripts","Միջնադարյան հայկական ձեռագրերի գրության նյութը","AW"],"ԿՈՄԻՏԱՍ":["Կոմիտաս","Komitas","Vardapet who founded the Armenian national school of music","Հայ ազգային երաժշտական դպրոցի հիմնադիր վարդապետը","BWP"],"ՎԻԶ":["վիզ","viz","Part of the body connecting head to torso","Գլուխը իրանին միացնող մարմնի մասը","AWS"],"ԱՅՍ":["այս","ays","Demonstrative pronoun pointing to something nearby ('this')","Մոտիկ առարկա ցույց տվող դերանուն","AWS"],"ԿԱՄ":["կամ","kam","Conjunction expressing a choice ('or')","Ընտրություն ցույց տվող շաղկապ","AW"],"ՍԱԳ":["սագ","sag","Large swimming waterfowl bigger than a duck","Բադից խոշոր ջրլող թռչուն","AW"],"ՀՈՂ":["հող","hogh","Fertile top layer of the earth","Երկրի մակերևույթի բերրի շերտը","AWS"],"ՅՈԹ":["յոթ","yot","Number of days in a week (7)","Շաբաթվա օրերի քանակը (7)","AW"],"ԱՅՈ":["այո","ayo","Affirmative reply ('yes')","Հաստատական պատասխան","AW"],"ԱՆԻ":["Անի","Ani","Famed Bagratid capital known as the 'City of 1,001 Churches'","Բագրատունյաց հռչակավոր մայրաքաղաքը՝ «հազար ու մի եկեղեցիների քաղաքը»","BWP"],"ԿՈՎ":["կով","kov","Domestic dairy animal of highland pastures","Կաթ տվող ընտանի կենդանի","AW"],"ՄԱԶ":["մազ","maz","Fine strand growing on the head","Գլխի վրա աճող բարակ թելիկ","AWS"],"ՏՂԱ":["տղա","tgha","Male child or young man","Արական սեռի երեխա կամ պատանի","AW"],"ՍԻՍ":["Սիս","Sis","Traditional Armenian name for Little Ararat","Փոքր Արարատի պատմական հայկական անվանումը","BWP"],"ԵՐԱՇՏ":["երաշտ","erasht","Long dry, rainless hot spell","Երկարատև անանձրև շոգ եղանակ","AW"],"ՔԱՆԴԱԿ":["քանդակ","kandak","Three-dimensional sculpture carved from stone or metal","Քարից կամ մետաղից ստեղծված ծավալային արվեստի գործ","AW"],"ԾԱՌՈՒՂԻ":["ծառուղի","tsarughi","Path or boulevard lined with trees on both sides","Երկու կողմից ծառերով զարդարված ճանապարհ","AW"],"ՈՉԻՆՉ":["ոչինչ","vochinch","Nothing at all; also 'no worries!'","Ոչ մի բան, նաև՝ «հոգ չէ»","AW"],"ԵԼՔ":["ելք","elk","Way out or exit","Դուրս գալու տեղ","AW"],"ԱՅՆ":["այն","ayn","Demonstrative pronoun pointing to something distant ('that')","Հեռու առարկա ցույց տվող դերանուն","AWS"],"ԱՅԾ":["այծ","ayts","Horned mountain or domestic goat","Լեռնային կամ ընտանի կոտոշավոր կենդանի","AW"],"ԴԵՌ":["դեռ","der","Still or yet, up to now","Մինչև հիմա՝ տակավին","AW"],"ԿՈՂ":["կող","kogh","Curved rib bone of the chest","Կրծքավանդակի կոր ոսկոր","AW"],"ՈՒՂԻ":["ուղի","ughi","Path, road, or course","Ճանապարհ, ընթացք","AW"],"ՀԱՄ":["համ","ham","Flavor of food («___ով» means delicious!)","Սննդի համային հատկություն («___ով»՝ ախորժելի)","AW"],"ՈՐԱԿ":["որակ","orak","Standard of excellence or quality","Առարկայի արժանիքների ու հատկանիշների ամբողջություն","AW"],"ՏԱՏԻԿ":["տատիկ","tatik","A parent's mother (beloved grandmother)","Ծնողի մայրը՝ սիրելի տատ","AW"],"ՏՈՆ":["տոն","ton","Joyful festival day, such as Vardavar","Ուրախ հանդիսավոր օր՝ օրինակ Վարդավառը","AW"],"ՀՈՏ":["հոտ","hot","Aroma sensed by the nose, as of fresh coffee","Քթով զգացվող բույր՝ օրինակ թարմ սուրճի","AW"],"ԱՐԱԳ":["արագ","arag","Moving at high speed (swift)","Մեծ արագությամբ շարժվող","AW"],"ՄԱՏԻՏ":["մատիտ","matit","Graphite writing or drawing tool (pencil)","Գրաֆիտե ձողիկով գրելու կամ նկարելու գործիք","AW"],"ԿԻՆ":["կին","kin","Adult female person; also wife","Իգական սեռի չափահաս մարդ, նաև ամուսնու կինը","AWS"]}},"western":{"puzzles":[{"id":"hyw-2026-12-08","n":1,"d":"2026-12-08","th":"Օրուան խաչբառ · «Ալիւր»","te":"Tuesday Mini · Alyoor","df":"Easy","sz":"5×5 Mini","g":["Ա Ւ Ա Գ #","Ւ # Ր # Դ","Ա Լ Ի Ւ Ր","Զ # Ւ # Օ","# Ա Ն ՈՒ Շ"]},{"id":"hyw-2026-12-09","n":2,"d":"2026-12-09","th":"Օրուան խաչբառ · «Արքայ»","te":"Wednesday Mini · Arka","df":"Medium","sz":"5×5 Mini","g":["# Ա Մ Օ Թ","Հ # Ա # Ո","Ա Ր Ք Ա Յ","Ր # ՈՒ # Ն","Ս ՈՒ Ր Ճ #"]},{"id":"hyw-2026-12-10","n":3,"d":"2026-12-10","th":"Օրուան խաչբառ · «Հալէպ»","te":"Thursday Mini · Haleb","df":"Medium","sz":"5×5 Mini","g":["Պ Ա Պ # #","Ա # Ո # Ժ","Հ Ա Լ Է Պ","Ք # Ի # Ի","# # Ս ՈՒ Տ"]},{"id":"hyw-2026-12-11","n":4,"d":"2026-12-11","th":"Օրուան խաչբառ · «Արթուն»","te":"Friday Mini · Artoon","df":"Challenging","sz":"5×5 Mini","g":["Տ ՈՒ Փ # #","Ղ # Ա # Ք","Ա Ր Թ ՈՒ Ն","Յ # Ի # Ա","# # Լ ՈՒ Ր"]},{"id":"hyw-2026-12-12","n":5,"d":"2026-12-12","th":"Շաբաթ՝ «Անկիւն»","te":"Saturday 7×7 · Angyoon","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Ա Ր Կ Ղ # # #","Յ # Ա # Ա # #","Գ Ա Ր ՈՒ Ն # #","# # Դ # Կ # #","# # Ա Ր Ի Ւ Ն","# # Լ # Ւ # Ո","# # # Ք Ն Ա Ր"]},{"id":"hyw-2026-12-13","n":6,"d":"2026-12-13","th":"Կիրակի՝ «Մատեան»","te":"Sunday 7×7 · Madyan","df":"Weekend 7×7","sz":"7×7 Weekend","g":["# # # Խ Մ Ե Լ","# # Մ # Ա # ՈՒ","# # Ա Ն Տ Ա Ռ","# # Տ # Ա # #","Ա Տ Ե Ա Ն # #","Յ # Ա # Ի # #","Գ Ի Ն Ի # # #"]},{"id":"hyw-2026-12-14","n":7,"d":"2026-12-14","th":"Օրուան խաչբառ · «Տերեւ»","te":"Monday Mini · Derev","df":"Easy","sz":"5×5 Mini","g":["Ա Ր Կ Ղ #","Ս # Ա # Ա","Տ Ե Ր Ե Ւ","Ղ # Օ # Ե","# ՈՒ Տ Ե Լ"]},{"id":"hyw-2026-12-15","n":8,"d":"2026-12-15","th":"Օրուան խաչբառ · «Արծիւ»","te":"Tuesday Mini · Ardziv","df":"Easy","sz":"5×5 Mini","g":["# Ա Մ Ի Ս","Պ # Ա # Ի","Ա Ր Ծ Ի Ւ","Ր # ՈՒ # Ն","Զ Է Ն Ք #"]},{"id":"hyw-2026-12-16","n":9,"d":"2026-12-16","th":"Օրուան խաչբառ · «Սիրել»","te":"Wednesday Mini · Sirel","df":"Medium","sz":"5×5 Mini","g":["Տ ՈՒ Փ # #","Ե # Ա # Գ","Ս Ի Ր Ե Լ","Ք # Ո # ՈՒ","# # Ս Ո Խ"]},{"id":"hyw-2026-12-17","n":10,"d":"2026-12-17","th":"Օրուան խաչբառ · «Արաքս»","te":"Thursday Mini · Araks","df":"Medium","sz":"5×5 Mini","g":["Ե Ր Կ # #","Ր # Ե # Ա","Ա Ր Ա Ք Ս","Կ # Ն # Տ","# # Ք Օ Ղ"]},{"id":"hyw-2026-12-18","n":11,"d":"2026-12-18","th":"Օրուան խաչբառ · «Պատիւ»","te":"Friday Mini · Badiv","df":"Challenging","sz":"5×5 Mini","g":["# # Տ ՈՒ Ն","Ժ # Ա # Ի","Պ Ա Տ Ի Ւ","Ի # Ի # Թ","Տ Ա Կ # #"]},{"id":"hyw-2026-12-19","n":12,"d":"2026-12-19","th":"Շաբաթ՝ «Առոյգ»","te":"Saturday 7×7 · Aroyk","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Վ Է Պ # # # #","Ր # Տ # # # #","Ա Ռ Ո Յ Գ # #","Յ # Յ # Ա # Տ","# # Տ Ա Ւ Ի Ղ","# # # # Ա # Ա","# # # # Թ Է Յ"]},{"id":"hyw-2026-12-20","n":13,"d":"2026-12-20","th":"Կիրակի՝ «Անձրեւ»","te":"Sunday 7×7 · Antsrev","df":"Weekend 7×7","sz":"7×7 Weekend","g":["Տ Ե Ս Ք # # #","Ա # Ե # Ա # #","Ք Ա Ն Ո Ն # #","# # Ե # Ձ # #","# # Ա Պ Ր Ի Լ","# # Կ # Ե # Ա","# # # Ա Ւ Ե Ր"]},{"id":"hyw-2026-12-21","n":14,"d":"2026-12-21","th":"Օրուան խաչբառ · «Տոմար»","te":"Monday Mini · Domar","df":"Easy","sz":"5×5 Mini","g":["# Ա Կ Օ Ս","Ա # Ա # Ա","Տ Ո Մ Ա Ր","Ա # Ա # Դ","Մ Ո Ր Ի #"]}],"words":{"ԱՒԱԳ":["ԱՒԱԳ","avak","Elder or senior","Տարիքով կամ պաշտօնով մեծ","KM"],"ԱԼԻՒՐ":["ԱԼԻՒՐ","alyoor","Ground wheat for baking; flour","Հաց թխելու համար աղացած ցորեն","KM"],"ԱՆՈՒՇ":["ԱՆՈՒՇ","anoosh","Sweet and pleasant","Քաղցր, հաճելի","KM"],"ԱՒԱԶ":["ԱՒԱԶ","avaz","Fine grains on a beach; sand","Ծովափի կամ անապատի մանր հատիկներ","KM"],"ԱՐԻՒՆ":["ԱՐԻՒՆ","aryoon","Red fluid in veins; blood","Երակներու մէջ հոսող կարմիր հեղուկ","KM"],"ԴՐՕՇ":["ԴՐՕՇ","trosh","National flag (Classical!)","Պետութեան խորհրդանիշ կտաւը","KM"],"ԱՄՕԹ":["ԱՄՕԹ","amot","Feeling of embarrassment; shame","Անպատուութեան կամ ամչնալու զգացում","KM"],"ԱՐՔԱՅ":["ԱՐՔԱՅ","arka","Crowned monarch; king (Classical)","Թագաւոր, երկրի գլխաւոր իշխան","KM"],"ՍՈՒՐՃ":["ՍՈՒՐՃ","soorj","Roasted dark morning brew; coffee","Բոված հատիկներով արեւելեան տաք ըմպելիք","KM"],"ՀԱՐՍ":["ՀԱՐՍ","hars","Woman on her wedding day; bride","Ամուսնացող երիտասարդ կին","KM"],"ՄԱՔՈՒՐ":["ՄԱՔՈՒՐ","makoor","Spotless; clean","Ոչ աղտոտ, պայծառ","KM"],"ԹՈՅՆ":["ԹՈՅՆ","toyn","Toxic substance; poison","Վտանգաւոր մահացու նիւթ","KM"],"ՊԱՊ":["ՊԱՊ","bab","Grandfather","Հօր կամ մօր հայրը","KM"],"ՀԱԼԷՊ":["ՀԱԼԷՊ","haleb","Syrian city with historic Armenian community; Aleppo","Սուրիոյ քաղաք, հայկական մեծ համայնքով","WP"],"ՍՈՒՏ":["ՍՈՒՏ","sood","Falsehood; lie","Ոչ ճիշդ խօսք","KM"],"ՊԱՀՔ":["ՊԱՀՔ","bahk","Religious fasting period","Որոշ ուտելիքներէ զսպուելու հոգեւոր շրջան","KM"],"ՊՈԼԻՍ":["ՊՈԼԻՍ","bolis","Historic Western Armenian name for Constantinople/Istanbul","Կոստանդնուպոլսոյ արեւմտահայ աւանդական անունը","WP"],"ԺՊԻՏ":["ԺՊԻՏ","jbid","Warm upward curve of the lips; smile","Ուրախութեան լուռ արտայայտութիւն դէմքին վրայ","KM"],"ՏՈՒՓ":["ՏՈՒՓ","doop","Small box or case","Իրեր պահելու փոքր արկղիկ","KM"],"ԱՐԹՈՒՆ":["ԱՐԹՈՒՆ","artoon","Awake, not sleeping","Ոչ քնացած","KM"],"ԼՈՒՐ":["ԼՈՒՐ","loor","Piece of news","Նոր տեղեկութիւն","KM"],"ՏՂԱՅ":["ՏՂԱՅ","dgha","Young male; boy","Արական սեռի երեխայ կամ պատանի","KM"],"ՓԱԹԻԼ":["ՓԱԹԻԼ","patil","Delicate snowflake","Ձիւնի թեթեւ հատիկ","KM"],"ՔՆԱՐ":["ՔՆԱՐ","knar","Ancient stringed lyre","Լարային քնարական նուագարան","KM"],"ԱՐԿՂ":["ԱՐԿՂ","arggh","Wooden crate or box","Իրեր պահելու կամ փոխադրելու տուփ","KM"],"ԳԱՐՈՒՆ":["ԳԱՐՈՒՆ","karoon","Season of blossoms; spring","Ծաղկունքի եւ վերածնունդի եղանակը","KM"],"ԱՅԳ":["ԱՅԳ","ayk","Dawn or morning","Առաւօտ, լուսաբաց","KM"],"ԿԱՐԴԱԼ":["ԿԱՐԴԱԼ","gartal","To read","Գիրք կամ տեքստ ընթերցել","KM"],"ԱՆԿԻՒՆ":["ԱՆԿԻՒՆ","angyoon","Geometric or street corner","Երկու գիծերու կամ պատերու հանդիպման տեղը","KM"],"ՆՈՐ":["ՆՈՐ","nor","Fresh or new","Ոչ հին, վերջերս եղած","KM"],"ԽՄԵԼ":["ԽՄԵԼ","khmel","To drink","Ջուր կամ հեղուկ ընդունիլ","KM"],"ԱՆՏԱՌ":["ԱՆՏԱՌ","andar","Dense area of trees; forest","Ծառերով խիտ ծածկուած մեծ տարածք","KM"],"ԱՏԵԱՆ":["ԱՏԵԱՆ","adyan","Assembly or court of justice","Դատական կամ խորհրդակցական ժողով","KM"],"ԳԻՆԻ":["ԳԻՆԻ","kini","Fermented grape drink; wine","Խաղողէն պատրաստուած աւանդական ըմպելիք","KM"],"ՄԱՏԵԱՆ":["ՄԱՏԵԱՆ","madyan","Ancient manuscript book or codex","Հին ձեռագիր գիրք","KM"],"ՄԱՏԱՆԻ":["ՄԱՏԱՆԻ","madani","Band worn on a finger; ring","Մատին դրուող ոսկեայ կամ արծաթեայ զարդ","KM"],"ԼՈՒՌ":["ԼՈՒՌ","loor","Silent or quiet","Անձայն, խաղաղ","KM"],"ՏԵՐԵՒ":["ՏԵՐԵՒ","derev","Green blade on a tree branch; leaf","Ծառի ճիւղի վրայ կանաչ մասը","KM"],"ՈՒՏԵԼ":["ՈՒՏԵԼ","oodel","To eat","Սնունդ ընդունիլ","KM"],"ԱՍՏՂ":["ԱՍՏՂ","asdgh","Twinkling night-sky body; star","Գիշերուան երկնքի փայլուն լուսատու","KM"],"ԿԱՐՕՏ":["ԿԱՐՕՏ","garod","Deep longing or nostalgia","Հեռու մնացած սիրելիի կամ հայրենիքի փափաք","KM"],"ԱՒԵԼ":["ԱՒԵԼ","avel","Household broom","Գետինը մաքրելու գործիք","KM"],"ԱՄԻՍ":["ԱՄԻՍ","amis","One-twelfth of a year; month","Տարուան տասներկու մասերէն մէկը","KM"],"ԱՐԾԻՒ":["ԱՐԾԻՒ","ardziv","Soaring bird of prey; eagle","Բարձր թռչող հզօր գիշատիչ թռչուն","KM"],"ԶԷՆՔ":["ԶԷՆՔ","zenk","Tool of combat; weapon","Պատերազմի կամ պաշտպանութեան գործիք","KM"],"ՊԱՐԶ":["ՊԱՐԶ","barz","Clear or simple","Հասկնալի, ոչ բարդ","KM"],"ՄԱԾՈՒՆ":["ՄԱԾՈՒՆ","madzoon","Traditional Armenian cultured yogurt","Հայկական աւանդական թթու կաթնամթերք","KM"],"ՍԻՒՆ":["ՍԻՒՆ","syoon","Architectural column or pillar","Տաճարի կամ շէնքի կանգուն հենասիւն","KM"],"ՍԻՐԵԼ":["ՍԻՐԵԼ","sirel","To love or cherish","Սիրտով կապուիլ եւ փայփայել","KM"],"ՍՈԽ":["ՍՈԽ","sokh","Pungent layered bulb; onion","Արցունք բերող խոհանոցային բանջարեղէն","KM"],"ՏԵՍՔ":["ՏԵՍՔ","desk","Appearance or look","Արտաքին պատկեր","KM"],"ՓԱՐՈՍ":["ՓԱՐՈՍ","paros","Coastal guiding lighthouse","Նաւերուն ճամբայ ցոյց տուող ծովափնեայ աշտարակ","KM"],"ԳԼՈՒԽ":["ԳԼՈՒԽ","klookh","Top part of the body; head","Մարմնի վերին մասը","KM"],"ԵՐԿ":["ԵՐԿ","yerg","Literary or artistic work","Գրական կամ արուեստի ստեղծագործութիւն","KM"],"ԱՐԱՔՍ":["ԱՐԱՔՍ","araks","Historic river of Armenia; Araks","Հայկական լեռնաշխարհի մայր գետը","WP"],"ՔՕՂ":["ՔՕՂ","kogh","Bridal veil","Հարսի դէմքը ծածկող նուրբ շղարշ","KM"],"ԵՐԱԿ":["ԵՐԱԿ","yerag","Blood vessel; vein","Արիւնը տանող անօթ մարմնին մէջ","KM"],"ԿԵԱՆՔ":["ԿԵԱՆՔ","gyank","Human existence; life (Classical)","Ծնունդէն մինչեւ մահ տեւող գոյութիւն","KM"],"ՏՈՒՆ":["ՏՈՒՆ","doon","Home or house","Բնակարան, ընտանեկան օճախ","KM"],"ՊԱՏԻՒ":["ՊԱՏԻՒ","badiv","Honor or dignity","Բարձր յարգանք եւ արժանապատուութիւն","KM"],"ՏԱԿ":["ՏԱԿ","dag","Underneath or bottom","Ներքեւի կողմը","KM"],"ՏԱՏԻԿ":["ՏԱՏԻԿ","dadig","Beloved grandmother","Հօր կամ մօր սիրելի մայրը","KM"],"ՆԻՒԹ":["ՆԻՒԹ","nyoot","Material, matter, or topic","Առարկայի կազմութիւն կամ քննարկման թեմայ","KM"],"ՎԷՊ":["ՎԷՊ","veb","Long fictional book; novel","Ընդարձակ գրական պատմուածք","KM"],"ԱՌՈՅԳ":["ԱՌՈՅԳ","aroyk","Healthy, brisk, and lively","Առողջ եւ կենսուրախ","KM"],"ՏԱՒԻՂ":["ՏԱՒԻՂ","davigh","Classical plucked harp","Լարային հնագոյն երաժշտական գործիք","KM"],"ԹԷՅ":["ԹԷՅ","tey","Brewed leaf beverage; tea","Տաք բուրաւէտ ըմպելիք տերեւներով","KM"],"ՎՐԱՅ":["ՎՐԱՅ","vra","On top of or upon","Վերի մակերեսին","KM"],"ՊՏՈՅՏ":["ՊՏՈՅՏ","bdoyd","Leisurely walk or stroll","Զբօսանք, շրջագայութիւն","KM"],"ԳԱՒԱԹ":["ԳԱՒԱԹ","kavat","Ceremonial goblet or chalice","Տօնական գինիի բաժակ","KM"],"ՔԱՆՈՆ":["ՔԱՆՈՆ","kanon","72-string Armenian zither; kanon","Բազմալար հայկական նուագարան","KM"],"ԱՊՐԻԼ":["ԱՊՐԻԼ","abril","To live, or the fourth month","Կեանք վարել կամ գարնան ամիս","KM"],"ԱՒԵՐ":["ԱՒԵՐ","aver","Destruction or ruin","Քանդում, աւերակ","KM"],"ՏԱՔ":["ՏԱՔ","dak","Warm or hot","Ոչ պաղ, ջերմ","KM"],"ՍԵՆԵԱԿ":["ՍԵՆԵԱԿ","senyag","Room inside a house","Տան ներքին բաժանում","KM"],"ԱՆՁՐԵՒ":["ԱՆՁՐԵՒ","antsrev","Raindrops falling from clouds; rain","Ամպերէն թափող ջուրի կաթիլներ","KM"],"ԼԱՐ":["ԼԱՐ","lar","Violin string or wire","Նուագարանի ձգուած թել","KM"],"ԱԿՕՍ":["ԱԿՕՍ","agos","Plowed furrow in a field","Արօրով բացուած երկար գիծ հողին մէջ","KM"],"ՏՈՄԱՐ":["ՏՈՄԱՐ","domar","Calendar or register","Օրացոյց, տարեգիրք","KM"],"ՄՈՐԻ":["ՄՈՐԻ","mori","Wild dark berry; blackberry","Փշոտ թուփի վրայ աճող սեւ հատապտուղ","KM"],"ԱՏԱՄ":["ԱՏԱՄ","adam","Biting tooth","Բերանի մէջ ծամելու սպիտակ ոսկոր","KM"],"ԿԱՄԱՐ":["ԿԱՄԱՐ","gamar","Curved stone arch","Կամարաձեւ ճարտարապետական կառոյց","KM"],"ՍԱՐԴ":["ՍԱՐԴ","sart","Web-spinning arachnid; spider","Ոստայն հիւսող ութոտանի կենդանի","KM"]}}};
 
-    function hydratePuzzle(raw) {
+    function hydratePuzzle(raw, wordsMap, dialect) {
       const grid = raw.g.map(row => row.split(' ').map(t => t === '#' ? null : t));
       const rows = grid.length, cols = grid[0].length;
       const numbers = Array.from({ length: rows }, () => Array(cols).fill(0));
@@ -661,29 +720,22 @@
             const cells = [], ans = [];
             let cc = c;
             while (cc < cols && grid[r][cc] !== null) { cells.push([r, cc]); ans.push(grid[r][cc]); cc++; }
-            const w = RAW_DATA.words[ans.join('')];
-            across.push({ dir: 'A', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3], srcCode: w[4] });
+            const w = wordsMap[ans.join('')];
+            across.push({ dir: 'A', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3] });
           }
           if (startsD) {
             const cells = [], ans = [];
             let rr = r;
             while (rr < rows && grid[rr][c] !== null) { cells.push([rr, c]); ans.push(grid[rr][c]); rr++; }
-            const w = RAW_DATA.words[ans.join('')];
-            down.push({ dir: 'D', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3], srcCode: w[4] });
+            const w = wordsMap[ans.join('')];
+            down.push({ dir: 'D', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3] });
           }
           num++;
         }
       }
-      return { id: raw.id, number: raw.n, date: raw.d, title_hy: raw.th, title_en: raw.te, difficulty: raw.df, size: raw.sz, rows, cols, grid, numbers, across, down };
+      return { id: raw.id, dialect, number: raw.n, date: raw.d, title_hy: raw.th, title_en: raw.te, difficulty: raw.df, size: raw.sz, rows, cols, grid, numbers, across, down };
     }
 
-    const BASE_PUZZLES = RAW_DATA.puzzles.map(hydratePuzzle);
-    const WEEKDAY_POOL = BASE_PUZZLES.filter(p => p.rows === 5);
-    const WEEKEND_POOL = BASE_PUZZLES.filter(p => p.rows === 7);
-
-    // =========================================================================
-    // 2. DAILY CALENDAR RESOLVER (One Puzzle Every Day!)
-    // =========================================================================
     function getLocalDateISO(dt = new Date()) {
       const y = dt.getFullYear();
       const m = String(dt.getMonth() + 1).padStart(2, '0');
@@ -694,78 +746,100 @@
     const TODAY_ISO = getLocalDateISO();
     const EPOCH_DATE = new Date(2026, 11, 8); // Dec 8, 2026 = Puzzle #1
 
-    const PUZZLES = [...BASE_PUZZLES];
-    (() => {
+    function buildDailySchedule(dialect) {
+      const src = DUAL_DATA[dialect];
+      const baseList = src.puzzles.map(raw => hydratePuzzle(raw, src.words, dialect));
+      const weekdayPool = baseList.filter(p => p.rows === 5);
+      const weekendPool = baseList.filter(p => p.rows === 7);
+      const list = [...baseList];
+
       const now = new Date();
       const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const diffDays = Math.floor((todayMid - EPOCH_DATE) / 86400000);
-      if (diffDays >= BASE_PUZZLES.length) {
-        const startDay = Math.max(BASE_PUZZLES.length, diffDays - 13);
+      if (diffDays >= baseList.length) {
+        const startDay = Math.max(baseList.length, diffDays - 13);
         const dayNamesEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         const dayNamesHy = ['Կիրակի', 'Երկուշաբթի', 'Երեքշաբթի', 'Չորեքշաբթի', 'Հինգշաբթի', 'Ուրբաթ', 'Շաբաթ'];
         for (let dayIdx = startDay; dayIdx <= diffDays; dayIdx++) {
           const dt = new Date(EPOCH_DATE.getFullYear(), EPOCH_DATE.getMonth(), EPOCH_DATE.getDate() + dayIdx);
           const iso = getLocalDateISO(dt);
-          if (PUZZLES.some(p => p.date === iso)) continue;
+          if (list.some(p => p.date === iso)) continue;
           const dow = dt.getDay();
           const isWknd = dow === 0 || dow === 6;
-          const pool = isWknd ? WEEKEND_POOL : WEEKDAY_POOL;
+          const pool = isWknd ? weekendPool : weekdayPool;
           const base = pool[dayIdx % pool.length];
           const suffixEn = base.title_en.includes('·') ? base.title_en.split('·')[1].trim() : base.title_en;
           const suffixHy = base.title_hy.includes('«') ? base.title_hy.slice(base.title_hy.indexOf('«')) : base.title_hy;
-          PUZZLES.push({
+          const dailyPrefixHy = dialect === 'western' ? 'Օրուան խաչբառ · ' : 'Օրվա խաչբառ · ';
+          list.push({
             ...base,
-            id: `daily-${iso}`,
+            id: dialect === 'western' ? `hyw-${iso}` : `daily-${iso}`,
+            dialect,
             number: dayIdx + 1,
             date: iso,
             title_en: `${dayNamesEn[dow]} ${isWknd ? '7×7' : 'Mini'} · ${suffixEn}`,
-            title_hy: isWknd ? `${dayNamesHy[dow]}՝ ${suffixHy}` : `Օրվա խաչբառ · ${suffixHy}`,
+            title_hy: isWknd ? `${dayNamesHy[dow]}՝ ${suffixHy}` : `${dailyPrefixHy}${suffixHy}`,
           });
         }
       }
-    })();
+      return list;
+    }
 
-    function getTodayPuzzle() {
-      return PUZZLES.find(p => p.date === TODAY_ISO) || PUZZLES[PUZZLES.length - 1];
+    const PUZZLES_BY_DIALECT = {
+      eastern: buildDailySchedule('eastern'),
+      western: buildDailySchedule('western'),
+    };
+    const ALL_PUZZLES = [...PUZZLES_BY_DIALECT.eastern, ...PUZZLES_BY_DIALECT.western];
+
+    function getTodayPuzzle(dialect) {
+      const list = PUZZLES_BY_DIALECT[dialect];
+      return list.find(p => p.date === TODAY_ISO) || list[list.length - 1];
     }
 
     // =========================================================================
-    // 3. STANDARD ARMENIAN PHONETIC KEYBOARD (BARDL / Բառդլ 4x10 layout)
+    // 2. DIALECT-AWARE ARMENIAN PHONETIC KEYBOARDS (BARDL 4x10 layout)
     // =========================================================================
-    const KB_KEYS = [
-      { l: 'Է', hint: '1' }, { l: 'Թ', hint: '2' }, { l: 'Փ', hint: '3' }, { l: 'Ձ', hint: '4' }, { l: 'Ջ', hint: '5' },
-      { l: 'ԵՒ', hint: '7' }, { l: 'Ր', hint: '8' }, { l: 'Չ', hint: '9' }, { l: 'Ճ', hint: '0' }, { l: 'Ժ', hint: '=' },
-      { l: 'Ք', hint: 'q' }, { l: 'Ո', hint: 'w' }, { l: 'Ե', hint: 'e' }, { l: 'Ռ', hint: 'r' }, { l: 'Տ', hint: 't' },
-      { l: 'Ը', hint: 'y' }, { l: 'ՈՒ', hint: 'u' }, { l: 'Ի', hint: 'i' }, { l: 'Օ', hint: 'o' }, { l: 'Պ', hint: 'p' },
-      { l: 'Ա', hint: 'a' }, { l: 'Ս', hint: 's' }, { l: 'Դ', hint: 'd' }, { l: 'Ֆ', hint: 'f' }, { l: 'Գ', hint: 'g' },
-      { l: 'Հ', hint: 'h' }, { l: 'Յ', hint: 'j' }, { l: 'Կ', hint: 'k' }, { l: 'Լ', hint: 'l' }, { l: 'Խ', hint: '[' },
-      { l: 'Զ', hint: 'z' }, { l: 'Ղ', hint: 'x' }, { l: 'Ց', hint: 'c' }, { l: 'Վ', hint: 'v' }, { l: 'Բ', hint: 'b' },
-      { l: 'Ն', hint: 'n' }, { l: 'Մ', hint: 'm' }, { l: 'Շ', hint: '\\' }, { l: 'Ծ', hint: ']' }, { l: '⌫', action: 'backspace' },
-    ];
+    function getKbKeys(dialect) {
+      const key7 = dialect === 'western' ? { l: 'Ւ', hint: '7' } : { l: 'ԵՒ', hint: '7' };
+      return [
+        { l: 'Է', hint: '1' }, { l: 'Թ', hint: '2' }, { l: 'Փ', hint: '3' }, { l: 'Ձ', hint: '4' }, { l: 'Ջ', hint: '5' },
+        key7,                  { l: 'Ր', hint: '8' }, { l: 'Չ', hint: '9' }, { l: 'Ճ', hint: '0' }, { l: 'Ժ', hint: '=' },
+        { l: 'Ք', hint: 'q' }, { l: 'Ո', hint: 'w' }, { l: 'Ե', hint: 'e' }, { l: 'Ռ', hint: 'r' }, { l: 'Տ', hint: 't' },
+        { l: 'Ը', hint: 'y' }, { l: 'ՈՒ', hint: 'u' }, { l: 'Ի', hint: 'i' }, { l: 'Օ', hint: 'o' }, { l: 'Պ', hint: 'p' },
+        { l: 'Ա', hint: 'a' }, { l: 'Ս', hint: 's' }, { l: 'Դ', hint: 'd' }, { l: 'Ֆ', hint: 'f' }, { l: 'Գ', hint: 'g' },
+        { l: 'Հ', hint: 'h' }, { l: 'Յ', hint: 'j' }, { l: 'Կ', hint: 'k' }, { l: 'Լ', hint: 'l' }, { l: 'Խ', hint: '[' },
+        { l: 'Զ', hint: 'z' }, { l: 'Ղ', hint: 'x' }, { l: 'Ց', hint: 'c' }, { l: 'Վ', hint: 'v' }, { l: 'Բ', hint: 'b' },
+        { l: 'Ն', hint: 'n' }, { l: 'Մ', hint: 'm' }, { l: 'Շ', hint: '\\' }, { l: 'Ծ', hint: ']' }, { l: '⌫', action: 'backspace' },
+      ];
+    }
 
-    const PHONETIC_MAP = {
-      '1':'Է', '2':'Թ', '3':'Փ', '4':'Ձ', '5':'Ջ', '6':'ՈՒ', '7':'ԵՒ', '8':'Ր', '9':'Չ', '0':'Ճ', '=':'Ժ',
-      'q':'Ք','Q':'Ք', 'w':'Ո','W':'Ո', 'e':'Ե','E':'Ե', 'r':'Ռ','R':'Ռ', 't':'Տ','T':'Տ',
-      'y':'Ը','Y':'Ը', 'u':'ՈՒ','U':'ՈՒ', 'i':'Ի','I':'Ի', 'o':'Օ','O':'Օ', 'p':'Պ','P':'Պ',
-      '[':'Խ','{':'Խ', ']':'Ծ','}':'Ծ', '\\':'Շ','|':'Շ',
-      'a':'Ա','A':'Ա', 's':'Ս','S':'Ս', 'd':'Դ','D':'Դ', 'f':'Ֆ','F':'Ֆ', 'g':'Գ','G':'Գ',
-      'h':'Հ','H':'Հ', 'j':'Յ','J':'Յ', 'k':'Կ','K':'Կ', 'l':'Լ','L':'Լ',
-      'z':'Զ','Z':'Զ', 'x':'Ղ','X':'Ղ', 'c':'Ց','C':'Ց', 'v':'Վ','V':'Վ', 'b':'Բ','B':'Բ',
-      'n':'Ն','N':'Ն', 'm':'Մ','M':'Մ',
-    };
+    function getPhoneticMap(dialect) {
+      return {
+        '1':'Է', '2':'Թ', '3':'Փ', '4':'Ձ', '5':'Ջ', '6':'ՈՒ',
+        '7': dialect === 'western' ? 'Ւ' : 'ԵՒ',
+        '8':'Ր', '9':'Չ', '0':'Ճ', '=':'Ժ',
+        'q':'Ք','Q':'Ք', 'w':'Ո','W':'Ո', 'e':'Ե','E':'Ե', 'r':'Ռ','R':'Ռ', 't':'Տ','T':'Տ',
+        'y':'Ը','Y':'Ը', 'u':'ՈՒ','U':'ՈՒ', 'i':'Ի','I':'Ի', 'o':'Օ','O':'Օ', 'p':'Պ','P':'Պ',
+        '[':'Խ','{':'Խ', ']':'Ծ','}':'Ծ', '\\':'Շ','|':'Շ',
+        'a':'Ա','A':'Ա', 's':'Ս','S':'Ս', 'd':'Դ','D':'Դ', 'f':'Ֆ','F':'Ֆ', 'g':'Գ','G':'Գ',
+        'h':'Հ','H':'Հ', 'j':'Յ','J':'Յ', 'k':'Կ','K':'Կ', 'l':'Լ','L':'Լ',
+        'z':'Զ','Z':'Զ', 'x':'Ղ','X':'Ղ', 'c':'Ց','C':'Ց', 'v':'Վ','V':'Վ', 'b':'Բ','B':'Բ',
+        'n':'Ն','N':'Ն', 'm':'Մ','M':'Մ',
+      };
+    }
 
     const VALID_ARMENIAN_SINGLE = new Set([
       'Ա','Բ','Գ','Դ','Ե','Զ','Է','Ը','Թ','Ժ','Ի','Լ','Խ','Ծ','Կ','Հ','Ձ','Ղ',
-      'Ճ','Մ','Յ','Ն','Շ','Ո','Չ','Պ','Ջ','Ռ','Ս','Վ','Տ','Ր','Ց','Փ','Ք','Օ','Ֆ'
+      'Ճ','Մ','Յ','Ն','Շ','Ո','Չ','Պ','Ջ','Ռ','Ս','Վ','Տ','Ր','Ց','Ւ','Փ','Ք','Օ','Ֆ'
     ]);
 
     // =========================================================================
-    // 4. PERSISTENT STATE & STATS (localStorage) — Light Mode & Armenian Default
+    // 3. PERSISTENT STATE & STATS (localStorage) — Light Mode & Armenian Default
     // =========================================================================
     const STORAGE_KEY = 'khachbar_armenian_crossword_v1';
     let store = {
       progress: {},
-      prefs: { uiLang: 'hy', theme: 'light', phonetic: true, autocheck: false, v3GlobalI18n: true },
+      prefs: { uiLang: 'hy', theme: 'light', dialect: 'eastern', phonetic: true, autocheck: false, v3GlobalI18n: true },
     };
 
     function loadStore() {
@@ -777,11 +851,13 @@
             store.progress = parsed.progress || {};
             const sp = parsed.prefs || {};
             store.prefs = { ...store.prefs, ...sp };
-            // Migrate older sessions cleanly to Armenian + Light Mode defaults once
             if (!sp.v3GlobalI18n) {
               store.prefs.uiLang = 'hy';
               store.prefs.theme = 'light';
               store.prefs.v3GlobalI18n = true;
+            }
+            if (store.prefs.dialect !== 'eastern' && store.prefs.dialect !== 'western') {
+              store.prefs.dialect = 'eastern';
             }
           }
         }
@@ -806,16 +882,27 @@
           solved: false,
           solvedAt: null,
           goldStar: false,
+          dialect: puz.dialect,
+          date: puz.date,
         };
       }
       return store.progress[puz.id];
     }
 
+    function hasTypedCells(pr) {
+      if (!pr || !pr.cells) return false;
+      for (const row of pr.cells) {
+        for (const ch of row) if (ch) return true;
+      }
+      return false;
+    }
+
     // =========================================================================
-    // 5. LIVE GAME STATE & I18N HELPERS
+    // 4. LIVE GAME STATE & HELPERS
     // =========================================================================
     loadStore();
-    let currentPuzzle = getTodayPuzzle();
+    let currentDialect = store.prefs.dialect || 'eastern';
+    let currentPuzzle = getTodayPuzzle(currentDialect);
     let prog = ensurePuzzleProgress(currentPuzzle);
     let selR = 0, selC = 0, selDir = 'A';
     let pencilMode = false;
@@ -823,7 +910,7 @@
     let timerInterval = null;
     let sheetDir = 'A';
     let lastInsertedCell = null;
-    let bannerKind = null; // 'almost' | 'solved' | null
+    let bannerKind = null;
 
     const $ = (id) => document.getElementById(id);
     const L = () => I18N[store.prefs.uiLang === 'en' ? 'en' : 'hy'];
@@ -836,13 +923,6 @@
     function formatShortDate(iso) {
       const [y, m, d] = iso.split('-').map(Number);
       return `${L().months[m - 1]} ${d}`;
-    }
-
-    function formatLongDate(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const t = L();
-      return `${t.weekdays[dt.getDay()]}, ${t.months[m - 1]} ${d}, ${y}`;
     }
 
     function formatTime(sec) {
@@ -892,8 +972,18 @@
       return entry.cells.every(([r, c]) => prog.cells[r][c] !== '');
     }
 
+    function getTodayCompletion() {
+      const ePuz = getTodayPuzzle('eastern');
+      const wPuz = getTodayPuzzle('western');
+      const ePr = store.progress[ePuz.id];
+      const wPr = store.progress[wPuz.id];
+      const eDone = !!(ePr && ePr.solved);
+      const wDone = !!(wPr && wPr.solved);
+      return { ePuz, wPuz, ePr, wPr, eDone, wDone, count: (eDone ? 1 : 0) + (wDone ? 1 : 0) };
+    }
+
     // =========================================================================
-    // 6. DYNAMIC RESPONSIVE GRID SIZING (Full device width on mobile!)
+    // 5. DYNAMIC RESPONSIVE GRID SIZING (Full device width on mobile!)
     // =========================================================================
     function computeGridMetrics() {
       const vw = window.innerWidth || document.documentElement.clientWidth || 390;
@@ -911,7 +1001,7 @@
     }
 
     // =========================================================================
-    // 7. GLOBAL I18N & RENDERING
+    // 6. GLOBAL I18N & RENDERING (including Option A Dialect Strip)
     // =========================================================================
     function applyStaticI18n() {
       const t = L();
@@ -927,6 +1017,9 @@
       $('lblToolsBtn').textContent = t.checkBtn;
       $('btnStats').title = t.statsTip;
       $('btnHelp').title = t.helpTip;
+
+      $('tabEasternLabel').textContent = t.eastTab;
+      $('tabWesternLabel').textContent = t.westTab;
 
       $('menuHdrCheck').textContent = t.mHdrCheck;
       $('mCheckSq').textContent = t.mCheckSq;
@@ -945,7 +1038,7 @@
       $('mReset').textContent = t.mReset;
 
       $('desktopClueBar').title = t.clueFlipTip;
-      $('kbCaption').textContent = t.kbCaption;
+      $('kbCaption').textContent = currentDialect === 'western' ? t.kbCaptionWest : t.kbCaptionEast;
       $('hdrAcross').textContent = t.across;
       $('hdrDown').textContent = t.down;
       $('sheetTabAcross').textContent = t.across;
@@ -970,7 +1063,6 @@
       $('helpTitle').textContent = t.helpTitle;
       $('helpBody').innerHTML = t.helpHtml;
 
-      // Refresh live banner text if visible
       if (bannerKind === 'almost') {
         $('statusBannerText').textContent = t.almostThere;
       } else if (bannerKind === 'solved') {
@@ -980,16 +1072,49 @@
       }
     }
 
+    function renderDialectBar() {
+      const t = L();
+      const { ePr, wPr, eDone, wDone, count } = getTodayCompletion();
+      const tabE = $('tabEastern');
+      const tabW = $('tabWestern');
+
+      const isE = currentDialect === 'eastern';
+      tabE.setAttribute('aria-selected', isE ? 'true' : 'false');
+      tabW.setAttribute('aria-selected', isE ? 'false' : 'true');
+      tabE.className = `flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-bold transition ${isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+      tabW.className = `flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-bold transition ${!isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+
+      const statusMarkup = (pr, done) => {
+        if (done) return pr.goldStar ? '<span>⭐</span>' : '<span class="text-[var(--success)] font-bold">✓</span>';
+        if (pr && (hasTypedCells(pr) || pr.seconds > 0)) return '<span class="dot-prog"></span>';
+        return '<span class="dot-ring"></span>';
+      };
+
+      $('tabEasternStatus').innerHTML = statusMarkup(ePr, eDone);
+      $('tabWesternStatus').innerHTML = statusMarkup(wPr, wDone);
+
+      const badge = $('dailyProgressBadge');
+      badge.title = t.dailyCountTip(count);
+      badge.textContent = count === 2 ? '2/2 ★' : `${count}/2`;
+      badge.className = `shrink-0 px-2 py-1 rounded-md text-xs font-mono font-bold border tabular-nums transition ${
+        count === 2
+          ? 'badge-success'
+          : count === 1
+            ? 'border-[var(--primary)] bg-[var(--background)] text-[var(--primary)]'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'
+      }`;
+    }
+
     function renderAll() {
       applyTheme();
       applyStaticI18n();
+      renderDialectBar();
       renderHeader();
       renderGrid();
       renderClueBanners();
       renderDesktopClueLists();
       renderKeyboard();
       updateToolPills();
-      // Live refresh any open modal when global language toggles
       if (!$('statsModal').classList.contains('hidden')) renderStatsBody();
       if (!$('solvedModal').classList.contains('hidden')) populateSolvedModal();
       if (!$('cluesSheetModal').classList.contains('hidden')) renderCluesSheetBody();
@@ -1003,14 +1128,6 @@
       const df = t.diffMap[currentPuzzle.difficulty] || currentPuzzle.difficulty;
       $('hdrSizeBadge').textContent = `${sz} · ${df}`;
       $('deskTitleLine').textContent = getPuzzleTitle(currentPuzzle);
-
-      const badge = $('hdrSolvedBadge');
-      if (prog.solved) {
-        badge.classList.remove('hidden');
-        badge.textContent = prog.goldStar ? '⭐' : '✓';
-      } else {
-        badge.classList.add('hidden');
-      }
 
       $('timerDisplay').textContent = formatTime(prog.seconds);
       $('btnPencil').classList.toggle('bg-[var(--primary)]', pencilMode);
@@ -1158,7 +1275,8 @@
       const kb = $('armenianKeyboard');
       kb.innerHTML = '';
       const showHints = store.prefs.phonetic;
-      for (const k of KB_KEYS) {
+      const keys = getKbKeys(currentDialect);
+      for (const k of keys) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'kb-key h-[42px] sm:h-[44px] md:h-[40px]';
@@ -1200,7 +1318,7 @@
     }
 
     // =========================================================================
-    // 8. INTERACTION & NYT CURSOR MECHANICS
+    // 7. INTERACTION & NYT CURSOR MECHANICS
     // =========================================================================
     function handleCellTap(r, c) {
       if (isPaused || currentPuzzle.grid[r][c] === null) return;
@@ -1245,79 +1363,82 @@
           }
         }
         lastInsertedCell = { r: selR, c: selC, token };
+      } else {
+        lastInsertedCell = null;
       }
 
-      advanceCursorAfterInput();
+      advanceCursorAfterType();
       saveStore();
       renderAll();
       checkBoardCompletion();
     }
 
-    function advanceCursorAfterInput() {
+    function advanceCursorAfterType() {
       const entry = getActiveEntry();
       if (!entry) return;
       const idx = entry.cells.findIndex(([r, c]) => r === selR && c === selC);
       for (let i = idx + 1; i < entry.cells.length; i++) {
-        const [nr, nc] = entry.cells[i];
-        if (!prog.cells[nr][nc]) { selR = nr; selC = nc; return; }
+        const [r, c] = entry.cells[i];
+        if (!prog.cells[r][c]) { selR = r; selC = c; return; }
       }
       if (idx + 1 < entry.cells.length) {
-        selR = entry.cells[idx + 1][0];
-        selC = entry.cells[idx + 1][1];
-        return;
+        const [r, c] = entry.cells[idx + 1];
+        selR = r; selC = c; return;
       }
-      if (isEntryFilled(entry)) jumpToClue(1, true);
+      jumpToClue(1, true);
     }
 
     function handleBackspace() {
       if (isPaused || prog.solved) return;
       lastInsertedCell = null;
-      const entry = getActiveEntry();
-      if (!entry) return;
-      const idx = entry.cells.findIndex(([r, c]) => r === selR && c === selC);
-
-      if (prog.cells[selR][selC] && !prog.revealed[selR][selC] && !prog.checkedRight[selR][selC]) {
+      const locked = prog.revealed[selR][selC] || prog.checkedRight[selR][selC];
+      if (prog.cells[selR][selC] && !locked) {
         prog.cells[selR][selC] = '';
         prog.pencil[selR][selC] = false;
         prog.checkedWrong[selR][selC] = false;
-      } else if (idx > 0) {
+        saveStore();
+        renderAll();
+        return;
+      }
+      const entry = getActiveEntry();
+      if (!entry) return;
+      const idx = entry.cells.findIndex(([r, c]) => r === selR && c === selC);
+      if (idx > 0) {
         const [pr, pc] = entry.cells[idx - 1];
-        selR = pr;
-        selC = pc;
-        if (!prog.revealed[pr][pc] && !prog.checkedRight[pr][pc]) {
+        selR = pr; selC = pc;
+        const prevLocked = prog.revealed[pr][pc] || prog.checkedRight[pr][pc];
+        if (!prevLocked) {
           prog.cells[pr][pc] = '';
           prog.pencil[pr][pc] = false;
           prog.checkedWrong[pr][pc] = false;
         }
+        saveStore();
+        renderAll();
       }
-      saveStore();
-      renderAll();
     }
 
-    function jumpToClue(delta, preferIncomplete = false) {
+    function jumpToClue(delta, preferEmpty = false) {
       const all = [...currentPuzzle.across, ...currentPuzzle.down];
-      const cur = getActiveEntry();
-      let idx = cur ? all.findIndex(e => e.dir === cur.dir && e.number === cur.number) : 0;
+      const active = getActiveEntry();
+      let idx = active ? all.findIndex(e => e.dir === active.dir && e.number === active.number) : 0;
       for (let step = 1; step <= all.length; step++) {
         const next = all[(idx + delta * step + all.length * 10) % all.length];
-        if (!preferIncomplete || !isEntryFilled(next)) {
-          selDir = next.dir;
-          const empty = next.cells.find(([r, c]) => !prog.cells[r][c]);
-          const target = empty || next.cells[0];
-          selR = target[0];
-          selC = target[1];
-          lastInsertedCell = null;
-          renderAll();
-          return;
-        }
+        if (preferEmpty && isEntryFilled(next) && step < all.length) continue;
+        selDir = next.dir;
+        const empty = next.cells.find(([r, c]) => !prog.cells[r][c]);
+        const target = empty || next.cells[0];
+        selR = target[0]; selC = target[1];
+        lastInsertedCell = null;
+        renderAll();
+        return;
       }
     }
 
     function moveArrow(dr, dc) {
       if (isPaused) return;
-      const desiredDir = dc !== 0 ? 'A' : 'D';
-      if (selDir !== desiredDir && findEntryForCell(currentPuzzle, selR, selC, desiredDir)) {
-        selDir = desiredDir;
+      const wantedDir = dr !== 0 ? 'D' : 'A';
+      if (selDir !== wantedDir && findEntryForCell(currentPuzzle, selR, selC, wantedDir)) {
+        selDir = wantedDir;
         renderAll();
         return;
       }
@@ -1325,7 +1446,9 @@
       while (nr >= 0 && nr < currentPuzzle.rows && nc >= 0 && nc < currentPuzzle.cols) {
         if (currentPuzzle.grid[nr][nc] !== null) {
           selR = nr; selC = nc;
-          if (!findEntryForCell(currentPuzzle, selR, selC, selDir)) selDir = selDir === 'A' ? 'D' : 'A';
+          if (!findEntryForCell(currentPuzzle, selR, selC, selDir)) {
+            selDir = selDir === 'A' ? 'D' : 'A';
+          }
           lastInsertedCell = null;
           renderAll();
           return;
@@ -1335,13 +1458,13 @@
     }
 
     document.addEventListener('keydown', (ev) => {
-      const openModal = ['statsModal', 'solvedModal', 'helpModal', 'cluesSheetModal'].find(id => !$(id).classList.contains('hidden'));
+      const openModalId = ['statsModal', 'solvedModal', 'helpModal', 'cluesSheetModal'].find(id => !$(id).classList.contains('hidden'));
       if (ev.key === 'Escape') {
-        if (openModal) closeModal(openModal);
+        if (openModalId) closeModal(openModalId);
         $('toolsDropdown').classList.add('hidden');
         return;
       }
-      if (openModal || isPaused) return;
+      if (openModalId || isPaused) return;
       if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
 
       if (ev.key === 'Backspace' || ev.key === 'Delete') { ev.preventDefault(); handleBackspace(); return; }
@@ -1355,8 +1478,21 @@
 
       if (ev.key.length === 1) {
         const ch = ev.key;
-        if (ch === 'և') { ev.preventDefault(); handleLetterInput('ԵՒ'); return; }
-        if ((ch === 'ւ' || ch === 'Ւ') && lastInsertedCell && (lastInsertedCell.token === 'Ո' || lastInsertedCell.token === 'Ե')) {
+        // Handle lowercase ligature և: single square ԵՒ in Eastern, two squares Ե + Ւ in Western
+        if (ch === 'և') {
+          ev.preventDefault();
+          if (currentDialect === 'western') {
+            handleLetterInput('Ե');
+            handleLetterInput('Ւ');
+          } else {
+            handleLetterInput('ԵՒ');
+          }
+          return;
+        }
+        // Native Armenian OS keyboard digraph merge:
+        // Ո + ւ -> ՈՒ (both dialects); Ե + ւ -> ԵՒ (Eastern only; Western keeps standalone Ւ!)
+        if ((ch === 'ւ' || ch === 'Ւ') && lastInsertedCell &&
+            (lastInsertedCell.token === 'Ո' || (currentDialect === 'eastern' && lastInsertedCell.token === 'Ե'))) {
           ev.preventDefault();
           const merged = lastInsertedCell.token === 'Ո' ? 'ՈՒ' : 'ԵՒ';
           const { r, c } = lastInsertedCell;
@@ -1381,15 +1517,16 @@
           handleLetterInput(up);
           return;
         }
-        if (store.prefs.phonetic && PHONETIC_MAP[ch]) {
+        const pmap = getPhoneticMap(currentDialect);
+        if (store.prefs.phonetic && pmap[ch]) {
           ev.preventDefault();
-          handleLetterInput(PHONETIC_MAP[ch]);
+          handleLetterInput(pmap[ch]);
         }
       }
     });
 
     // =========================================================================
-    // 9. CHECK / REVEAL / RESET & COMPLETION LOGIC
+    // 8. CHECK / REVEAL / RESET & COMPLETION LOGIC
     // =========================================================================
     function checkCells(coords) {
       prog.usedAssist = true;
@@ -1459,6 +1596,7 @@
             prog.pencil[r][c] = false;
         saveStore();
         stopTimer();
+        renderDialectBar();
         renderHeader();
         renderGrid(true);
         bannerKind = 'solved';
@@ -1485,23 +1623,24 @@
     }
 
     // =========================================================================
-    // 10. STATS, STREAKS & WORDLE-STYLE SHAREABLE RESULTS
+    // 9. STATS, STREAKS & SHAREABLE RESULTS (across Eastern + Western)
     // =========================================================================
     function computeStats() {
-      const solvedList = PUZZLES
+      const solvedList = ALL_PUZZLES
         .map(p => ({ p, pr: store.progress[p.id] }))
         .filter(x => x.pr && x.pr.solved);
 
       const totalSolved = solvedList.length;
       const goldStars = solvedList.filter(x => x.pr.goldStar).length;
-      const minis = solvedList.filter(x => x.p.rows === 5).length;
-      const weekends = solvedList.filter(x => x.p.rows === 7).length;
+      const easternSolved = solvedList.filter(x => x.p.dialect === 'eastern').length;
+      const westernSolved = solvedList.filter(x => x.p.dialect === 'western').length;
       const times = solvedList.map(x => x.pr.seconds);
       const fastest = times.length ? Math.min(...times) : null;
       const average = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : null;
 
+      // A day counts toward the streak when at least one daily puzzle (Eastern or Western) is solved
       const solvedDates = new Set(solvedList.map(x => x.p.date));
-      const allDates = PUZZLES.map(p => p.date).sort();
+      const allDates = [...new Set(PUZZLES_BY_DIALECT.eastern.map(p => p.date))].sort();
       let bestStreak = 0, run = 0;
       for (const d of allDates) {
         if (solvedDates.has(d)) { run++; if (run > bestStreak) bestStreak = run; }
@@ -1516,18 +1655,18 @@
 
       const bLabels = L().buckets;
       const buckets = bLabels.map(label => ({ label, count: 0 }));
-      for (const t of times) {
-        if (t < 60) buckets[0].count++;
-        else if (t < 120) buckets[1].count++;
-        else if (t < 240) buckets[2].count++;
-        else if (t < 420) buckets[3].count++;
+      for (const tm of times) {
+        if (tm < 60) buckets[0].count++;
+        else if (tm < 120) buckets[1].count++;
+        else if (tm < 240) buckets[2].count++;
+        else if (tm < 420) buckets[3].count++;
         else buckets[4].count++;
       }
 
-      return { totalSolved, goldStars, minis, weekends, fastest, average, currentStreak, bestStreak, buckets };
+      return { totalSolved, goldStars, easternSolved, westernSolved, fastest, average, currentStreak, bestStreak, buckets };
     }
 
-    function buildWordleShareText(puz, pr) {
+    function buildShareText(puz, pr) {
       const t = L();
       const stats = computeStats();
       let cleanCells = 0, totalWhite = 0;
@@ -1543,7 +1682,7 @@
       const badge = pr.goldStar ? '⭐' : '✅';
       const streakStr = stats.currentStreak > 0 ? ` · 🔥 ${stats.currentStreak}` : '';
       const text = [
-        `ԽԱՉԲԱՌ · ${t.dailyLabel(puz.number)} (${formatShortDate(puz.date)})`,
+        `ԽԱՉԲԱՌ · ${t.dailyLabel(puz.number, puz.dialect)} (${formatShortDate(puz.date)})`,
         `⏱️ ${formatTime(pr.seconds)} ${badge}${streakStr}`,
         `https://xach.bar`,
       ].join('\n');
@@ -1552,17 +1691,32 @@
 
     function populateSolvedModal() {
       const t = L();
-      const { text, accuracy } = buildWordleShareText(currentPuzzle, prog);
+      const { text, accuracy } = buildShareText(currentPuzzle, prog);
       const stats = computeStats();
+      const { count } = getTodayCompletion();
+
       $('solvedStarIcon').textContent = prog.goldStar ? '⭐' : '✅';
       $('solvedHeading').textContent = prog.goldStar ? t.solvedGoldHeading : t.solvedDoneHeading;
-      $('solvedSubheading').textContent = `${t.dailyLabel(currentPuzzle.number)} · ${getPuzzleTitle(currentPuzzle)} (${formatShortDate(currentPuzzle.date)})`;
+      $('solvedSubheading').textContent = `${t.dailyLabel(currentPuzzle.number, currentPuzzle.dialect)} · ${getPuzzleTitle(currentPuzzle)} (${formatShortDate(currentPuzzle.date)})`;
       $('solvedTimeVal').textContent = formatTime(prog.seconds);
       $('solvedStreakVal').textContent = `${stats.currentStreak}`;
       $('solvedAccuracyVal').textContent = `${accuracy}%`;
       $('sharePreview').textContent = text;
       $('copyBtnLabel').textContent = t.copyBtn;
       $('btnNativeShare').classList.toggle('hidden', !navigator.share);
+
+      // Show 1-tap button to play the other dialect, or celebrate 2/2!
+      const otherBtn = $('btnPlayOtherDialect');
+      const bothBox = $('bothSolvedCallout');
+      if (count === 2) {
+        otherBtn.classList.add('hidden');
+        bothBox.classList.remove('hidden');
+        bothBox.textContent = t.bothSolvedText;
+      } else {
+        bothBox.classList.add('hidden');
+        otherBtn.classList.remove('hidden');
+        otherBtn.textContent = currentDialect === 'eastern' ? t.playOtherWest : t.playOtherEast;
+      }
 
       const rev = $('solvedWordsReview');
       rev.innerHTML = '';
@@ -1622,7 +1776,7 @@
         <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
           <div class="flex items-center justify-between text-xs font-semibold gap-2">
             <span>${t.stDist}</span>
-            <span class="text-[var(--muted-foreground)] shrink-0">${t.stBreakdown(s.minis, s.weekends)}</span>
+            <span class="text-[var(--muted-foreground)] shrink-0">${t.stBreakdown(s.easternSolved, s.westernSolved)}</span>
           </div>
           <div class="space-y-1.5">
             ${s.buckets.map(b => {
@@ -1682,8 +1836,20 @@
       });
     }
 
+    function switchDialect(dialect) {
+      if (dialect !== 'eastern' && dialect !== 'western') return;
+      if (dialect === currentDialect && currentPuzzle && currentPuzzle.dialect === dialect) return;
+      stopTimer();
+      saveStore();
+      currentDialect = dialect;
+      store.prefs.dialect = dialect;
+      saveStore();
+      loadPuzzle(getTodayPuzzle(dialect));
+    }
+
     function loadPuzzle(puz) {
       currentPuzzle = puz;
+      currentDialect = puz.dialect;
       prog = ensurePuzzleProgress(puz);
       isPaused = false;
       $('pauseOverlay').classList.add('hidden');
@@ -1702,7 +1868,7 @@
     }
 
     // =========================================================================
-    // 11. TIMER & MIDNIGHT COUNTDOWN
+    // 10. TIMER & MIDNIGHT COUNTDOWN
     // =========================================================================
     function startTimer() {
       stopTimer();
@@ -1734,7 +1900,7 @@
     updateCountdown();
 
     // =========================================================================
-    // 12. MODAL & BUTTON WIRING
+    // 11. MODAL & BUTTON WIRING
     // =========================================================================
     function openModal(id) { $(id).classList.remove('hidden'); }
     function closeModal(id) { $(id).classList.add('hidden'); }
@@ -1744,6 +1910,14 @@
     });
     ['statsModal', 'solvedModal', 'helpModal', 'cluesSheetModal'].forEach(id => {
       $(id).addEventListener('click', (ev) => { if (ev.target === $(id)) closeModal(id); });
+    });
+
+    // Option A dialect switcher tabs + post-solve cross-promo button
+    $('tabEastern').addEventListener('click', () => switchDialect('eastern'));
+    $('tabWestern').addEventListener('click', () => switchDialect('western'));
+    $('btnPlayOtherDialect').addEventListener('click', () => {
+      closeModal('solvedModal');
+      switchDialect(currentDialect === 'eastern' ? 'western' : 'eastern');
     });
 
     $('btnStats').addEventListener('click', openStatsModal);
@@ -1768,7 +1942,6 @@
       renderHeader();
     });
 
-    // Global language toggle: Armenian <-> English (everything except the Armenian game itself)
     $('btnLang').addEventListener('click', () => {
       store.prefs.uiLang = store.prefs.uiLang === 'hy' ? 'en' : 'hy';
       saveStore();
