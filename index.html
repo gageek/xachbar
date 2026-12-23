@@ -605,7 +605,7 @@
         helpHtml: `
           <ul class="list-disc pl-5 space-y-2.5 text-[var(--foreground)]">
             <li>Ամեն օր կեսգիշերին բացվում է երկու նոր խաչբառ՝ <strong>Արևելահայերեն</strong> և <strong>Արեւմտահայերէն</strong>։</li>
-            <li>Սեղմեք վանդակի վրա՝ տառ մուտքագրելու համար։ Կրկին սեղմեք ընտրված վանդակի վրա (կամ <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>)՝ <strong>Հորիզոնական ↔ Ուղղահայաց</strong> ուղղությունը փոխելու համար։</li>
+            <li>Սեղմեք վանդակի վրա՝ գրելու համար, կրկին սեղմեք (կամ <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>)՝ <strong>Հորիզոնական ↔ Ուղղահայաց</strong> փոխելու, իսկ <strong>կրկնակի հպումով</strong>՝ վանդակը մաքրելու համար։</li>
             <li><strong>ՈՒ</strong> (և արևելահայերենում <strong>ԵՒ</strong>) տառը զբաղեցնում է <strong>մեկ վանդակ</strong>։ Արեւմտահայերէնը գործածում է դասական ուղղագրութիւն (<strong>Ւ</strong>՝ առանձին տառ)։</li>
             <li>Լուծեք առանց «Ստուգել» կամ «Բացել» օգնությունների՝ <strong>⭐</strong> ստանալու համար։</li>
           </ul>
@@ -689,7 +689,7 @@
         helpHtml: `
           <ul class="list-disc pl-5 space-y-2.5 text-[var(--foreground)]">
             <li>Two new crosswords unlock every day at midnight: <strong>Eastern</strong> and <strong>Western Armenian</strong>.</li>
-            <li>Tap a square to type. Tap the selected square again (or press <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>) to switch <strong>Across ↔ Down</strong>.</li>
+            <li>Tap a square to type, tap again (or press <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>) to switch <strong>Across ↔ Down</strong>, or <strong>double-tap</strong> a tile to clear it.</li>
             <li><strong>ՈՒ</strong> (and <strong>ԵՒ</strong> in Eastern) fits in <strong>one square</strong>. Western Armenian uses Classical orthography (with standalone <strong>Ւ</strong>).</li>
             <li>Solve without Check or Reveal to earn a <strong>⭐</strong>.</li>
           </ul>
@@ -1318,11 +1318,39 @@
     }
 
     // =========================================================================
-    // 7. INTERACTION & NYT CURSOR MECHANICS
+    // 7. INTERACTION & NYT CURSOR MECHANICS (incl. Double-Tap to Clear Tile)
     // =========================================================================
+    let lastTileTap = null;
+
     function handleCellTap(r, c) {
       if (isPaused || currentPuzzle.grid[r][c] === null) return;
+      const now = Date.now();
+      const isDoubleTap = lastTileTap && lastTileTap.r === r && lastTileTap.c === c && (now - lastTileTap.time) < 320;
+
+      if (isDoubleTap && !prog.solved) {
+        const locked = prog.revealed[r][c] || prog.checkedRight[r][c];
+        if (prog.cells[r][c] && !locked) {
+          // Restore direction if tap #1 flipped it, then clear the tile
+          if (lastTileTap.toggled) selDir = lastTileTap.prevDir;
+          selR = r;
+          selC = c;
+          prog.cells[r][c] = '';
+          prog.pencil[r][c] = false;
+          prog.checkedWrong[r][c] = false;
+          lastInsertedCell = null;
+          lastTileTap = null;
+          hideBanner();
+          saveStore();
+          renderAll();
+          return;
+        }
+      }
+
       if (r === selR && c === selC) {
+        const prevDir = selDir;
+        const other = selDir === 'A' ? 'D' : 'A';
+        const canFlip = !!findEntryForCell(currentPuzzle, r, c, other);
+        lastTileTap = { r, c, time: now, prevDir, toggled: canFlip };
         toggleDirection();
       } else {
         selR = r;
@@ -1330,6 +1358,7 @@
         if (!findEntryForCell(currentPuzzle, r, c, selDir)) {
           selDir = selDir === 'A' ? 'D' : 'A';
         }
+        lastTileTap = { r, c, time: now, prevDir: selDir, toggled: false };
         lastInsertedCell = null;
         renderAll();
       }
