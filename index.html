@@ -328,7 +328,7 @@
             <span id="tabWesternStatus" class="shrink-0 flex items-center"></span>
           </button>
         </div>
-        <div id="dailyProgressBadge" class="shrink-0 px-2 py-1 rounded-md text-xs font-mono font-bold border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] tabular-nums">0/2</div>
+        <button id="dailyProgressBadge" type="button" class="shrink-0 px-2 py-1 rounded-md text-xs font-mono font-bold border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] tabular-nums">0/2</button>
       </div>
     </div>
 
@@ -481,8 +481,14 @@
           </div>
         </div>
 
-        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-center space-y-2">
-          <div id="lblShareTitle" class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Կիսվելու արդյունք</div>
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-center space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div id="lblShareTitle" class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mx-auto">Կիսվելու արդյունք</div>
+          </div>
+          <div id="shareModeToggle" class="hidden grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">
+            <button id="btnShareBoth" type="button" class="py-1.5 px-2 rounded-md transition dialect-tab-active">Երկուսը (2/2)</button>
+            <button id="btnShareSingle" type="button" class="py-1.5 px-2 rounded-md transition dialect-tab-idle">Միայն սա</button>
+          </div>
           <pre id="sharePreview" class="font-mono text-sm leading-snug whitespace-pre-wrap select-all"></pre>
         </div>
 
@@ -583,10 +589,16 @@
         stDist: "Լուծման ժամանակների բաշխում",
         stBreakdown: (e, w) => `${e} Արևել. · ${w} Արեւմտ.`,
         stShareCur: "Կիսվել ընթացիկ արդյունքով",
+        stShareBoth: "Կիսվել այսօրվա արդյունքներով (2/2)",
         buckets: ['< 1ր', '1–2ր', '2–4ր', '4–7ր', '7ր+'],
         solvedGoldHeading: "Ոսկե աստղ · Շնորհավորում ենք!",
         solvedDoneHeading: "Խաչբառը լուծված է!",
         dailyLabel: (n, d) => d === 'western' ? `Օրուան #${n} · Արեւմտահայերէն` : `Օրվա #${n} · Արևելահայերեն`,
+        bothShareHeader: (n, dt) => `ԽԱՉԲԱՌ · Օրվա #${n} (${dt}) · 2/2`,
+        eastSharePrefix: "Արևելահայերեն՝",
+        westSharePrefix: "Արեւմտահայերէն՝",
+        shareBothTab: "Երկուսը (2/2)",
+        shareSingleTab: "Միայն սա",
         playOtherWest: "Խաղալ այսօրուան Արեւմտահայերէնը →",
         playOtherEast: "Խաղալ այսօրվա Արևելահայերենը →",
         bothSolvedText: "⭐⭐ Այսօրվա երկու խաչբառն էլ լուծված են (2/2)",
@@ -667,10 +679,16 @@
         stDist: "Solve Time Distribution",
         stBreakdown: (e, w) => `${e} Eastern · ${w} Western`,
         stShareCur: "Share Current Puzzle Result",
+        stShareBoth: "Share Both Today's Results (2/2)",
         buckets: ['< 1m', '1–2m', '2–4m', '4–7m', '7m+'],
         solvedGoldHeading: "Gold Star Solve!",
         solvedDoneHeading: "Puzzle Solved!",
         dailyLabel: (n, d) => `Daily #${n} · ${d === 'western' ? 'Western' : 'Eastern'}`,
+        bothShareHeader: (n, dt) => `ԽԱՉԲԱՌ · Daily #${n} (${dt}) · 2/2`,
+        eastSharePrefix: "Eastern:",
+        westSharePrefix: "Western:",
+        shareBothTab: "Both (2/2)",
+        shareSingleTab: "Current only",
         playOtherWest: "Play today's Western Armenian →",
         playOtherEast: "Play today's Eastern Armenian →",
         bothSolvedText: "⭐⭐ Both daily puzzles solved today! (2/2)",
@@ -1695,6 +1713,8 @@
       return { totalSolved, goldStars, easternSolved, westernSolved, fastest, average, currentStreak, bestStreak, buckets };
     }
 
+    let shareMode = 'both'; // 'both' | 'single' (only applies when both today's puzzles are solved)
+
     function buildShareText(puz, pr) {
       const t = L();
       const stats = computeStats();
@@ -1718,9 +1738,44 @@
       return { text, accuracy };
     }
 
+    function buildBothShareText(ePuz, ePr, wPuz, wPr) {
+      const t = L();
+      const stats = computeStats();
+      const eBadge = ePr.goldStar ? '⭐' : '✅';
+      const wBadge = wPr.goldStar ? '⭐' : '✅';
+      const streakStr = stats.currentStreak > 0 ? ` 🔥 ${stats.currentStreak}` : '';
+      return [
+        `${t.bothShareHeader(ePuz.number, formatShortDate(ePuz.date))}${streakStr}`,
+        `${t.eastSharePrefix} ⏱️ ${formatTime(ePr.seconds)} ${eBadge}`,
+        `${t.westSharePrefix} ⏱️ ${formatTime(wPr.seconds)} ${wBadge}`,
+        `https://xach.bar`,
+      ].join('\n');
+    }
+
+    function updateShareModeUI() {
+      const t = L();
+      const { ePuz, wPuz, ePr, wPr, count } = getTodayCompletion();
+      const toggle = $('shareModeToggle');
+      $('btnShareBoth').textContent = t.shareBothTab;
+      $('btnShareSingle').textContent = t.shareSingleTab;
+
+      if (count === 2) {
+        toggle.classList.remove('hidden');
+        const isBoth = shareMode === 'both';
+        $('btnShareBoth').className = `py-1.5 px-2 rounded-md transition ${isBoth ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+        $('btnShareSingle').className = `py-1.5 px-2 rounded-md transition ${!isBoth ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+        $('sharePreview').textContent = isBoth
+          ? buildBothShareText(ePuz, ePr, wPuz, wPr)
+          : buildShareText(currentPuzzle, prog).text;
+      } else {
+        toggle.classList.add('hidden');
+        $('sharePreview').textContent = buildShareText(currentPuzzle, prog).text;
+      }
+    }
+
     function populateSolvedModal() {
       const t = L();
-      const { text, accuracy } = buildShareText(currentPuzzle, prog);
+      const { accuracy } = buildShareText(currentPuzzle, prog);
       const stats = computeStats();
       const { count } = getTodayCompletion();
 
@@ -1730,7 +1785,7 @@
       $('solvedTimeVal').textContent = formatTime(prog.seconds);
       $('solvedStreakVal').textContent = `${stats.currentStreak}`;
       $('solvedAccuracyVal').textContent = `${accuracy}%`;
-      $('sharePreview').textContent = text;
+      updateShareModeUI();
       $('copyBtnLabel').textContent = t.copyBtn;
       $('btnNativeShare').classList.toggle('hidden', !navigator.share);
 
@@ -1762,7 +1817,9 @@
       }
     }
 
-    function openSolvedModal() {
+    function openSolvedModal(preferredMode) {
+      const { count } = getTodayCompletion();
+      shareMode = preferredMode || (count === 2 ? 'both' : 'single');
       populateSolvedModal();
       openModal('solvedModal');
     }
@@ -1770,6 +1827,7 @@
     function renderStatsBody() {
       const t = L();
       const s = computeStats();
+      const { count } = getTodayCompletion();
       const maxB = Math.max(1, ...s.buckets.map(b => b.count));
       $('statsBody').innerHTML = `
         <div class="grid grid-cols-4 gap-2 text-center">
@@ -1826,15 +1884,15 @@
           <span class="text-[var(--muted-foreground)]">${t.lblNextIn} <strong id="statsCountdown" class="font-mono text-[var(--foreground)]">--:--:--</strong></span>
         </div>
 
-        ${prog.solved ? `
-          <button id="btnStatsShareCurrent" type="button" class="badge-primary w-full py-2.5 rounded-lg text-xs font-bold">${t.stShareCur}</button>
+        ${(count === 2 || prog.solved) ? `
+          <button id="btnStatsShareCurrent" type="button" class="badge-primary w-full py-2.5 rounded-lg text-xs font-bold">${count === 2 ? t.stShareBoth : t.stShareCur}</button>
         ` : ''}
       `;
       updateCountdown();
       if ($('btnStatsShareCurrent')) {
         $('btnStatsShareCurrent').addEventListener('click', () => {
           closeModal('statsModal');
-          openSolvedModal();
+          openSolvedModal(count === 2 ? 'both' : 'single');
         });
       }
     }
@@ -1941,9 +1999,16 @@
       $(id).addEventListener('click', (ev) => { if (ev.target === $(id)) closeModal(id); });
     });
 
-    // Option A dialect switcher tabs + post-solve cross-promo button
+    // Option A dialect switcher tabs + post-solve cross-promo + combined share toggle
     $('tabEastern').addEventListener('click', () => switchDialect('eastern'));
     $('tabWestern').addEventListener('click', () => switchDialect('western'));
+    $('dailyProgressBadge').addEventListener('click', () => {
+      const { count } = getTodayCompletion();
+      if (count === 2) openSolvedModal('both');
+      else if (prog.solved) openSolvedModal('single');
+    });
+    $('btnShareBoth').addEventListener('click', () => { shareMode = 'both'; updateShareModeUI(); });
+    $('btnShareSingle').addEventListener('click', () => { shareMode = 'single'; updateShareModeUI(); });
     $('btnPlayOtherDialect').addEventListener('click', () => {
       closeModal('solvedModal');
       switchDialect(currentDialect === 'eastern' ? 'western' : 'eastern');
@@ -1951,7 +2016,7 @@
 
     $('btnStats').addEventListener('click', openStatsModal);
     $('btnHelp').addEventListener('click', () => openModal('helpModal'));
-    $('statusBannerAction').addEventListener('click', openSolvedModal);
+    $('statusBannerAction').addEventListener('click', () => openSolvedModal());
     $('statusBannerClose').addEventListener('click', hideBanner);
 
     $('btnPause').addEventListener('click', () => {
