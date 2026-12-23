@@ -115,8 +115,8 @@
       padding-top: 12%;
       pointer-events: none;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
-    .cell-letter.digraph { letter-spacing: -0.06em; }
     .cell-letter.pencil {
       font-style: italic;
       font-weight: 500;
@@ -1044,7 +1044,6 @@
 
       const numFont = Math.max(9, Math.round(cellPx * 0.21));
       const letterFont = Math.max(15, Math.round(cellPx * 0.50));
-      const digraphFont = Math.max(12, Math.round(cellPx * 0.37));
 
       for (let r = 0; r < currentPuzzle.rows; r++) {
         for (let c = 0; c < currentPuzzle.cols; c++) {
@@ -1083,12 +1082,7 @@
           if (val) {
             const lSpan = document.createElement('span');
             lSpan.className = 'cell-letter';
-            if (val.length > 1) {
-              lSpan.classList.add('digraph');
-              lSpan.style.fontSize = `${digraphFont}px`;
-            } else {
-              lSpan.style.fontSize = `${letterFont}px`;
-            }
+            lSpan.style.fontSize = `${letterFont}px`;
             if (prog.pencil[r][c]) lSpan.classList.add('pencil');
             else if (prog.checkedRight[r][c] || prog.revealed[r][c]) lSpan.classList.add('correct-checked');
             lSpan.textContent = val;
@@ -1175,9 +1169,8 @@
           btn.setAttribute('aria-label', 'Backspace');
           btn.innerHTML = `<span class="text-base leading-none">⌫</span>`;
         } else {
-          const isDigraph = k.l.length > 1;
           btn.innerHTML = `
-            <span class="${isDigraph ? 'text-xs tracking-tighter' : 'text-sm sm:text-base'} leading-none">${k.l}</span>
+            <span class="text-sm sm:text-base leading-none">${k.l}</span>
             ${showHints ? `<span class="hidden md:block text-[10px] leading-none text-[var(--muted-foreground)] mt-0.5 font-mono font-normal">${k.hint}</span>` : ''}
           `;
         }
