@@ -234,18 +234,11 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
   <div id="appShell" class="flex flex-col w-full pb-3">
 
-    <!-- Top Editorial Masthead / Mobile Slim Bar (Option A: Stacked 2-Line Masthead) -->
+    <!-- Top Editorial Masthead / Mobile Slim Bar (Option B: Clean Title + 4 Controls) -->
     <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-30">
-      <div class="max-w-[460px] lg:max-w-[1080px] mx-auto px-2.5 sm:px-4 h-14 flex items-center justify-between gap-2">
-        <!-- Stacked 2-Line Brand + #Num · Date -->
-        <div class="flex flex-col justify-center min-w-0">
-          <h1 class="font-editorial text-base lg:text-xl font-bold tracking-tight leading-none whitespace-nowrap">ԽԱՉԲԱՌ</h1>
-          <div class="mt-1 inline-flex items-center gap-1 text-xs font-medium leading-none text-[var(--muted-foreground)] whitespace-nowrap">
-            <span id="hdrPuzzleNum" class="font-mono font-semibold">#—</span>
-            <span>·</span>
-            <span id="hdrPuzzleDate"></span>
-          </div>
-        </div>
+      <div class="max-w-[460px] lg:max-w-[1080px] mx-auto px-2.5 sm:px-4 h-12 lg:h-14 flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <h1 class="font-editorial text-base lg:text-xl font-bold tracking-tight leading-none whitespace-nowrap">ԽԱՉԲԱՌ</h1>
 
         <!-- Right Controls (4 crisp controls: Timer, Pencil, Check/Reveal, Menu) -->
         <div class="flex items-center gap-1 lg:gap-1.5 shrink-0">
@@ -389,10 +382,14 @@
         </div>
 
         <!-- Centered Full-Width Crossword Grid Container -->
-        <div id="gridStage" class="w-full flex flex-col items-center justify-center px-1 py-2 lg:p-0 relative">
-          <div class="hidden lg:flex w-full items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
-            <span id="deskTitleLine" class="font-medium truncate"></span>
-            <span id="deskProgressText" class="tabular-nums font-mono">0/0</span>
+        <div id="gridStage" class="w-full flex flex-col items-center justify-center px-1 pt-1.5 pb-2 lg:p-0 relative">
+          <div id="gridMetaRow" class="w-full flex items-center justify-between gap-2 text-xs leading-none text-[var(--muted-foreground)] mb-1.5">
+            <div class="inline-flex items-center gap-1.5 min-w-0 truncate">
+              <span id="hdrPuzzleNum" class="font-mono font-semibold shrink-0">#—</span>
+              <span class="shrink-0">·</span>
+              <span id="hdrPuzzleDate" class="font-medium truncate"></span>
+            </div>
+            <span id="deskProgressText" class="tabular-nums font-mono shrink-0">0/0</span>
           </div>
 
           <div class="relative flex items-center justify-center w-full">
@@ -648,6 +645,7 @@
         diffMap: { "Easy": "Հեշտ", "Medium": "Միջին", "Challenging": "Բարդ", "Weekend 7×7": "Շաբաթավերջ 7×7" },
         sizeMap: { "5×5 Mini": "5×5 Մինի", "7×7 Weekend": "7×7 Շաբաթավերջ" },
         months: ["Հնվ","Փտր","Մրտ","Ապր","Մյս","Հնս","Հլս","Օգս","Սպտ","Հկտ","Նյմ","Դեկ"],
+        weekdays: ["Կիրակի","Երկուշաբթի","Երեքշաբթի","Չորեքշաբթի","Հինգշաբթի","Ուրբաթ","Շաբաթ"],
         helpTitle: "Ինչպես խաղալ",
         loadError: "Չհաջողվեց բեռնել օրվա խաչբառերը։ Ստուգեք ինտերնետը և փորձեք կրկին։",
         retryBtn: "Կրկին փորձել",
@@ -739,6 +737,7 @@
         diffMap: { "Easy": "Easy", "Medium": "Medium", "Challenging": "Challenging", "Weekend 7×7": "Weekend 7×7" },
         sizeMap: { "5×5 Mini": "5×5 Mini", "7×7 Weekend": "7×7 Weekend" },
         months: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+        weekdays: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
         helpTitle: "How to Play",
         loadError: "Could not load today's puzzles. Check your connection and try again.",
         retryBtn: "Retry",
@@ -1000,6 +999,12 @@
       return `${L().months[m - 1]} ${d}`;
     }
 
+    function formatFullDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${L().weekdays[dt.getDay()]}, ${L().months[m - 1]} ${d}`;
+    }
+
     function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
@@ -1224,8 +1229,7 @@
 
     function renderHeader() {
       $('hdrPuzzleNum').textContent = `#${currentPuzzle.number}`;
-      $('hdrPuzzleDate').textContent = formatShortDate(currentPuzzle.date);
-      $('deskTitleLine').textContent = getPuzzleTitle(currentPuzzle);
+      $('hdrPuzzleDate').textContent = formatFullDate(currentPuzzle.date);
 
       $('timerDisplay').textContent = formatTime(prog.seconds);
       $('btnPencil').classList.toggle('bg-[var(--primary)]', pencilMode);
@@ -1246,8 +1250,10 @@
     function renderGrid(popSolved = false) {
       if (!currentPuzzle) return;
       const gridEl = $('crosswordGrid');
-      const { cellPx } = computeGridMetrics();
+      const { cellPx, boardPx } = computeGridMetrics();
       const N = currentPuzzle.cols;
+      const metaRow = $('gridMetaRow');
+      if (metaRow) metaRow.style.width = `${boardPx + (N - 1) + 4}px`;
       const activeEntry = getActiveEntry();
       const activeWordSet = new Set(activeEntry ? activeEntry.cells.map(([r, c]) => `${r},${c}`) : []);
 
