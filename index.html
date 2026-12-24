@@ -85,6 +85,9 @@
       background: transparent;
       color: var(--muted-foreground, #5c5b57);
     }
+    html[lang="hy"] .hy-opt-center {
+      transform: translateY(-1.5px);
+    }
     .cell-btn {
       position: relative;
       display: flex;
@@ -341,12 +344,12 @@
     <div id="dialectBar" class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-10">
       <div class="max-w-[460px] lg:max-w-[440px] mx-auto px-2.5 sm:px-0 py-1.5 flex items-center justify-between gap-2">
         <div class="flex-1 grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--secondary)]" role="tablist" aria-label="Armenian dialect switcher">
-          <button id="tabEastern" type="button" role="tab" aria-selected="true" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition dialect-tab-active">
-            <span id="tabEasternLabel" class="truncate">Արևելահայերեն</span>
+          <button id="tabEastern" type="button" role="tab" aria-selected="true" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold transition dialect-tab-active">
+            <span id="tabEasternLabel" class="truncate leading-snug hy-opt-center">Արևելահայերեն</span>
             <span id="tabEasternStatus" class="shrink-0 inline-flex items-center justify-center"></span>
           </button>
-          <button id="tabWestern" type="button" role="tab" aria-selected="false" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition dialect-tab-idle">
-            <span id="tabWesternLabel" class="truncate">Արեւմտահայերէն</span>
+          <button id="tabWestern" type="button" role="tab" aria-selected="false" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold transition dialect-tab-idle">
+            <span id="tabWesternLabel" class="truncate leading-snug hy-opt-center">Արեւմտահայերէն</span>
             <span id="tabWesternStatus" class="shrink-0 inline-flex items-center justify-center"></span>
           </button>
         </div>
@@ -1163,8 +1166,8 @@
       const isE = currentDialect === 'eastern';
       tabE.setAttribute('aria-selected', isE ? 'true' : 'false');
       tabW.setAttribute('aria-selected', isE ? 'false' : 'true');
-      tabE.className = `flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition ${isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
-      tabW.className = `flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition ${!isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+      tabE.className = `flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold transition ${isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+      tabW.className = `flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold transition ${!isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
 
       const getFillRatio = (puz, pr) => {
         if (!puz || !pr || !pr.cells) return 0;
