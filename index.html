@@ -11,40 +11,40 @@
   <style>
     :root, :root[data-theme="light"] {
       --background: #f8f7f4;
-      --content: #ffffff;
       --card: #ffffff;
-      --sidebar: #f3f1ec;
       --border: #d8d5ce;
       --card-border: #e7e4dd;
+      --cell-bg: #f6f6f6;
+      --cell-black: #121214;
       --foreground: #121212;
       --muted-foreground: #5c5b57;
-      --placeholder: #8a8882;
       --primary: #2e6fd9;
       --primary-foreground: #ffffff;
       --secondary: #eceae4;
       --secondary-foreground: #1c1b18;
-      --accent: #f2d56e;
-      --link: #2e6fd9;
+      --gold: #d48817;
+      --gold-bg: #d48817;
+      --gold-fg: #ffffff;
       --success: #2f855a;
       --warning: #b7791f;
       --error: #c53030;
     }
     :root[data-theme="dark"] {
       --background: #121213;
-      --content: #1a1a1c;
       --card: #1c1c1e;
-      --sidebar: #161618;
-      --border: #333338;
+      --border: #35353c;
       --card-border: #2a2a2f;
+      --cell-bg: #27272c;
+      --cell-black: #0a0a0c;
       --foreground: #f2f1ed;
       --muted-foreground: #a0a0a8;
-      --placeholder: #6e6e76;
       --primary: #5b9bff;
       --primary-foreground: #0d1117;
       --secondary: #29292e;
       --secondary-foreground: #ecebe6;
-      --accent: #d4a72c;
-      --link: #6ea8ff;
+      --gold: #f0b429;
+      --gold-bg: #d48817;
+      --gold-fg: #ffffff;
       --success: #48bb78;
       --warning: #ecc94b;
       --error: #f56565;
@@ -60,7 +60,12 @@
       font-family: 'Noto Serif Armenian', 'Mshtakan', Georgia, 'Times New Roman', serif;
     }
     .hidden { display: none !important; }
-    #crosswordGrid { display: grid; }
+    #crosswordGrid {
+      display: grid;
+      gap: 1px;
+      background: var(--border, #d8d5ce);
+      width: max-content;
+    }
     #armenianKeyboard { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .dot-ring {
       display: inline-block;
@@ -94,20 +99,23 @@
       justify-content: center;
       user-select: none;
       touch-action: manipulation;
-      background: color-mix(in srgb, var(--card, #ffffff) 96%, var(--foreground, #121212));
+      background: var(--cell-bg, #f6f6f6);
       color: var(--foreground, #121212);
       transition: background-color 110ms ease, transform 80ms ease;
-      border-right: 1px solid var(--border, #d8d5ce);
-      border-bottom: 1px solid var(--border, #d8d5ce);
       cursor: pointer;
     }
     .cell-btn.cell-black {
-      background: #121214;
+      background: var(--cell-black, #121214);
       cursor: default;
     }
     .badge-primary {
       background: var(--primary, #2e6fd9);
       color: var(--primary-foreground, #ffffff);
+    }
+    .badge-gold {
+      background: var(--gold-bg, #d48817);
+      color: var(--gold-fg, #ffffff);
+      border-color: var(--gold-bg, #d48817) !important;
     }
     .badge-success {
       background: var(--success, #2f855a);
@@ -119,8 +127,8 @@
     }
     .cell-btn.cell-active {
       background: color-mix(in srgb, var(--primary, #2e6fd9) 34%, var(--card, #ffffff));
-      box-shadow: inset 0 0 0 2px var(--primary, #2e6fd9);
-      z-index: 2;
+      box-shadow: 0 0 0 1px var(--primary, #2e6fd9), inset 0 0 0 1.5px var(--primary, #2e6fd9);
+      z-index: 4;
     }
     .cell-btn.cell-solved-pop {
       animation: cellPop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -154,10 +162,11 @@
       color: var(--muted-foreground, #5c5b57);
     }
     .cell-letter.correct-checked { color: var(--primary, #2e6fd9); }
+    .cell-letter.revealed-letter { color: var(--error, #c53030); }
     .cell-wrong::after {
       content: '';
       position: absolute;
-      inset: 3px;
+      inset: 0;
       pointer-events: none;
       background: linear-gradient(
         to top left,
@@ -166,7 +175,7 @@
         var(--error, #c53030) calc(50% + 1px),
         transparent calc(50% + 1.25px)
       );
-      opacity: 0.85;
+      opacity: 0.9;
     }
     .cell-revealed::before {
       content: '';
@@ -181,10 +190,7 @@
       pointer-events: none;
     }
     .grid-frame {
-      border-top: 2px solid var(--foreground, #121212);
-      border-left: 2px solid var(--foreground, #121212);
-      border-right: 1px solid var(--foreground, #121212);
-      border-bottom: 1px solid var(--foreground, #121212);
+      border: 2px solid var(--foreground, #121212);
       box-shadow: 0 2px 12px color-mix(in srgb, var(--foreground, #121212) 10%, transparent);
     }
     .kb-key {
@@ -235,83 +241,105 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
   <div id="appShell" class="flex flex-col w-full pb-3">
 
-    <!-- Top Editorial Masthead / Mobile Slim Bar -->
-    <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-20">
-      <div class="max-w-5xl mx-auto px-2 sm:px-4 h-12 md:h-14 flex items-center justify-between gap-1.5 sm:gap-2">
-        <!-- Brand + Daily Number -->
-        <div class="flex items-center gap-1 sm:gap-3 min-w-0">
-          <div class="flex items-baseline gap-2 shrink-0">
-            <h1 class="font-editorial text-base sm:text-xl md:text-2xl font-bold tracking-tight leading-none whitespace-nowrap">ԽԱՉԲԱՌ</h1>
-            <span id="hdrSubtitle" class="hidden sm:inline text-xs text-[var(--muted-foreground)] font-medium tracking-wide">Օրվա հայկական խաչբառ</span>
-          </div>
-          <div class="flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-semibold shrink-0">
+    <!-- Top Editorial Masthead / Mobile Slim Bar (Option A: Clean Split) -->
+    <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-30">
+      <div class="max-w-5xl mx-auto px-2.5 sm:px-4 h-12 md:h-14 flex items-center justify-between gap-2">
+        <!-- Brand + Inline Daily Number -->
+        <div class="flex items-baseline gap-2 min-w-0">
+          <h1 class="font-editorial text-base sm:text-xl md:text-2xl font-bold tracking-tight leading-none whitespace-nowrap">ԽԱՉԲԱՌ</h1>
+          <div class="inline-flex items-baseline gap-1 text-xs font-mono font-semibold text-[var(--muted-foreground)] shrink-0">
             <span id="hdrPuzzleNum">#—</span>
-            <span id="hdrPuzzleDate" class="hidden sm:inline text-[var(--muted-foreground)] font-normal"></span>
+            <span id="hdrPuzzleDate" class="hidden sm:inline font-sans font-normal"></span>
           </div>
-          <span id="hdrSizeBadge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+          <span id="hdrSubtitle" class="hidden md:inline text-xs text-[var(--muted-foreground)] font-medium tracking-wide truncate">Օրվա հայկական խաչբառ</span>
+          <span id="hdrSizeBadge" class="hidden lg:inline-flex items-center justify-center h-6 px-2 rounded-full text-xs font-medium leading-none bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
         </div>
 
-        <!-- Right Controls (including Global Language Switcher) -->
-        <div class="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
+        <!-- Right Controls (4 crisp controls: Timer, Pencil, Check/Reveal, Menu) -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <!-- Timer + Pause -->
-          <button id="btnPause" type="button" class="flex items-center gap-1 px-1 sm:px-2 py-1 rounded-md hover:bg-[var(--secondary)] text-xs font-mono tabular-nums font-semibold">
+          <button id="btnPause" type="button" class="inline-flex items-center justify-center gap-1 h-8 px-1.5 sm:px-2 rounded-md hover:bg-[var(--secondary)] text-xs font-mono tabular-nums font-semibold leading-none">
             <span id="timerDisplay">0:00</span>
-            <svg id="iconPause" class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 20 20" fill="currentColor"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
-          </button>
-
-          <!-- Global Language Switcher (ՀԱՅ / EN — switches everything except the Armenian game itself) -->
-          <button id="btnLang" type="button" class="flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-bold transition" aria-label="Switch interface language">
-            <span id="btnLangText">ՀԱՅ</span>
+            <svg id="iconPause" class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
           </button>
 
           <!-- Pencil Mode -->
-          <button id="btnPencil" type="button" class="p-1 sm:px-2 sm:py-1 rounded-md border border-transparent hover:bg-[var(--secondary)] text-xs font-medium flex items-center gap-1 transition">
+          <button id="btnPencil" type="button" class="inline-flex items-center justify-center gap-1 h-8 w-8 lg:w-auto lg:px-2.5 rounded-md border border-transparent hover:bg-[var(--secondary)] text-xs font-medium leading-none transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
             <span id="lblPencil" class="hidden lg:inline">Մատիտ</span>
           </button>
 
-          <!-- Tools Menu (Check / Reveal / Theme / Reset) -->
+          <!-- Check & Reveal Dropdown (Focused Assist Menu) -->
           <div class="relative">
-            <button id="btnTools" type="button" class="p-1 sm:px-2.5 sm:py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-semibold flex items-center gap-1 transition">
+            <button id="btnTools" type="button" class="inline-flex items-center justify-center gap-1 h-8 w-8 sm:w-auto sm:px-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-semibold leading-none transition" aria-expanded="false">
               <span id="lblToolsBtn" class="hidden sm:inline">Ստուգել</span>
               <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </button>
-            <div id="toolsDropdown" class="hidden absolute right-0 mt-1.5 w-56 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-xl py-1.5 z-50 text-xs">
-              <div id="menuHdrCheck" class="px-3 py-1 text-[var(--muted-foreground)] font-semibold uppercase tracking-wider">Ստուգել</div>
-              <button data-tool="check-square" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex justify-between"><span id="mCheckSq">Ստուգել վանդակը</span><span id="mCheckSqSub" class="text-[var(--muted-foreground)]">1 տառ</span></button>
-              <button data-tool="check-word" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex justify-between"><span id="mCheckWd">Ստուգել բառը</span><span id="mCheckWdSub" class="text-[var(--muted-foreground)]">Ընթացիկ</span></button>
-              <button data-tool="check-puzzle" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex justify-between"><span id="mCheckAll">Ստուգել ամբողջը</span><span id="mCheckAllSub" class="text-[var(--muted-foreground)]">Բոլորը</span></button>
-              <button data-tool="toggle-autocheck" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex items-center justify-between">
-                <span id="mAutoCheck">Ինքնաստուգում</span>
-                <span id="autocheckPill" class="px-1.5 py-0.5 rounded text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">ՈՉ</span>
-              </button>
-              <div class="my-1 border-t border-[var(--border)]"></div>
-              <div id="menuHdrReveal" class="px-3 py-1 text-[var(--muted-foreground)] font-semibold uppercase tracking-wider">Բացել</div>
-              <button data-tool="reveal-square" id="mRevSq" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)]">Բացել վանդակը</button>
-              <button data-tool="reveal-word" id="mRevWd" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)]">Բացել բառը</button>
-              <button data-tool="reveal-puzzle" id="mRevAll" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] text-[var(--error)]">Բացել ամբողջը</button>
-              <div class="my-1 border-t border-[var(--border)]"></div>
-              <button data-tool="toggle-theme" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex items-center justify-between">
-                <span id="mTheme">Թեմա</span>
-                <span id="themePill" class="px-1.5 py-0.5 rounded text-xs font-semibold bg-[var(--secondary)] text-[var(--foreground)]">Լուսավոր</span>
-              </button>
-              <button data-tool="toggle-phonetic" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] flex items-center justify-between">
-                <span id="mPhonetic">Ֆոնետիկ մուտքագրում</span>
-                <span id="phoneticPill" class="px-1.5 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">ԱՅՈ</span>
-              </button>
-              <button data-tool="clear-puzzle" id="mReset" class="w-full text-left px-3 py-2 hover:bg-[var(--secondary)] text-[var(--error)]">Մաքրել խաչբառը</button>
+            <div id="toolsDropdown" class="hidden absolute right-0 mt-1.5 w-64 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-3 space-y-3 z-50 text-xs">
+              <div class="space-y-1.5">
+                <div id="menuHdrCheck" class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Ստուգել</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button data-tool="check-square" id="mCheckSq" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none inline-flex items-center justify-center transition">Վանդակ</button>
+                  <button data-tool="check-word" id="mCheckWd" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none inline-flex items-center justify-center transition">Բառ</button>
+                  <button data-tool="check-puzzle" id="mCheckAll" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none inline-flex items-center justify-center transition">Ամբողջը</button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div id="menuHdrReveal" class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Բացել</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button data-tool="reveal-square" id="mRevSq" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none inline-flex items-center justify-center transition">Վանդակ</button>
+                  <button data-tool="reveal-word" id="mRevWd" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none inline-flex items-center justify-center transition">Բառ</button>
+                  <button data-tool="reveal-puzzle" id="mRevAll" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none text-[var(--error)] inline-flex items-center justify-center transition">Ամբողջը</button>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-[var(--card-border)] space-y-1">
+                <button data-tool="toggle-autocheck" type="button" class="w-full py-1.5 px-1.5 rounded-md hover:bg-[var(--secondary)] flex items-center justify-between transition">
+                  <span id="mAutoCheck" class="font-medium">Ինքնաստուգում</span>
+                  <span id="autocheckPill" class="inline-flex items-center justify-center h-6 px-2 rounded text-xs font-semibold leading-none bg-[var(--secondary)] text-[var(--muted-foreground)]">ՈՉ</span>
+                </button>
+                <button data-tool="clear-puzzle" id="mReset" type="button" class="w-full text-left py-1.5 px-1.5 rounded-md hover:bg-[var(--secondary)] font-semibold text-[var(--error)] transition">Մաքրել խաչբառը</button>
+              </div>
             </div>
           </div>
 
-          <!-- Stats -->
-          <button id="btnStats" type="button" class="p-1 sm:p-1.5 rounded-md hover:bg-[var(--secondary)] transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-          </button>
-
-          <!-- Help -->
-          <button id="btnHelp" type="button" class="p-1 sm:p-1.5 rounded-md hover:bg-[var(--secondary)] transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-          </button>
+          <!-- Hamburger Menu Dropdown (Stats, Help, Language, Theme, Phonetic) -->
+          <div class="relative">
+            <button id="btnMenu" type="button" class="inline-flex items-center justify-center h-8 w-8 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" aria-expanded="false" aria-label="Menu">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            </button>
+            <div id="menuDropdown" class="hidden absolute right-0 mt-1.5 w-64 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-3 space-y-2.5 z-50 text-xs">
+              <div class="space-y-1">
+                <button id="btnStats" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold transition">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                  <span id="mStats">Վիճակագրություն</span>
+                </button>
+                <button id="btnHelp" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold transition">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                  <span id="mHelp">Ինչպես խաղալ</span>
+                </button>
+              </div>
+              <div class="pt-2.5 border-t border-[var(--card-border)] space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="mLang" class="font-medium">Լեզու</span>
+                  <div class="inline-flex p-0.5 rounded-md bg-[var(--secondary)] font-bold">
+                    <button id="menuLangHy" type="button" class="inline-flex items-center justify-center h-6 px-2.5 rounded leading-none transition">ՀԱՅ</button>
+                    <button id="menuLangEn" type="button" class="inline-flex items-center justify-center h-6 px-2.5 rounded leading-none transition">EN</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span id="mTheme" class="font-medium">Թեմա</span>
+                  <div class="inline-flex p-0.5 rounded-md bg-[var(--secondary)] font-semibold">
+                    <button id="menuThemeLight" type="button" class="inline-flex items-center justify-center h-6 px-2.5 rounded leading-none transition">Լուսավոր</button>
+                    <button id="menuThemeDark" type="button" class="inline-flex items-center justify-center h-6 px-2.5 rounded leading-none transition">Մութ</button>
+                  </div>
+                </div>
+                <button id="menuPhoneticBtn" type="button" class="w-full flex items-center justify-between gap-2 py-1 rounded-md hover:bg-[var(--secondary)] transition">
+                  <span id="mPhonetic" class="font-medium">Ֆոնետիկ մուտքագրում</span>
+                  <span id="phoneticPill" class="inline-flex items-center justify-center h-6 px-2 rounded text-xs font-semibold leading-none badge-primary">ԱՅՈ</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -320,23 +348,23 @@
     <div id="dialectBar" class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-10">
       <div class="max-w-5xl mx-auto px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2">
         <div class="flex-1 sm:flex-none sm:w-[360px] grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--secondary)]" role="tablist" aria-label="Armenian dialect switcher">
-          <button id="tabEastern" type="button" role="tab" aria-selected="true" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-bold transition dialect-tab-active">
+          <button id="tabEastern" type="button" role="tab" aria-selected="true" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition dialect-tab-active">
             <span id="tabEasternLabel" class="truncate">Արևելահայերեն</span>
-            <span id="tabEasternStatus" class="shrink-0 flex items-center"></span>
+            <span id="tabEasternStatus" class="shrink-0 inline-flex items-center justify-center"></span>
           </button>
-          <button id="tabWestern" type="button" role="tab" aria-selected="false" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-bold transition dialect-tab-idle">
+          <button id="tabWestern" type="button" role="tab" aria-selected="false" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition dialect-tab-idle">
             <span id="tabWesternLabel" class="truncate">Արեւմտահայերէն</span>
-            <span id="tabWesternStatus" class="shrink-0 flex items-center"></span>
+            <span id="tabWesternStatus" class="shrink-0 inline-flex items-center justify-center"></span>
           </button>
         </div>
-        <button id="dailyProgressBadge" type="button" class="shrink-0 px-2 py-1 rounded-md text-xs font-mono font-bold border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] tabular-nums">0/2</button>
+        <button id="dailyProgressBadge" type="button" class="shrink-0 inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-md text-xs font-mono font-bold leading-none border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] tabular-nums">0/2</button>
       </div>
     </div>
 
     <!-- Status / Toast Banner -->
     <div id="statusBanner" class="hidden shrink-0 border-b border-[var(--border)] bg-[var(--card)]">
       <div class="max-w-5xl mx-auto px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
-        <span id="statusBannerText" class="font-medium"></span>
+        <span id="statusBannerText" class="font-medium inline-flex items-center gap-1.5"></span>
         <div class="flex items-center gap-2 shrink-0">
           <button id="statusBannerAction" type="button" class="hidden badge-primary px-2.5 py-1 rounded font-semibold"></button>
           <button id="statusBannerClose" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1">✕</button>
@@ -352,7 +380,7 @@
 
         <!-- Desktop Active Clue Banner -->
         <div id="desktopClueBar" class="hidden md:flex w-full items-center gap-2.5 px-3.5 py-2.5 mb-3 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer select-none">
-          <span id="deskClueNum" class="badge-primary shrink-0 px-2 py-0.5 rounded font-bold text-xs tabular-nums">1Հ</span>
+          <span id="deskClueNum" class="badge-primary shrink-0 inline-flex items-center justify-center h-6 px-2 rounded font-bold text-xs leading-none tabular-nums">1Հ</span>
           <div class="min-w-0 flex-1">
             <div id="deskCluePrimary" class="text-sm font-semibold leading-snug"></div>
           </div>
@@ -381,19 +409,19 @@
         <!-- Mobile Pinned Active Clue Bar -->
         <div id="mobileClueBar" class="md:hidden shrink-0 w-full bg-[var(--card)] border-t border-b border-[var(--border)] flex items-stretch min-h-[50px]">
           <button id="mobPrevClue" type="button" class="w-9 shrink-0 flex items-center justify-center text-[var(--muted-foreground)] active:bg-[var(--secondary)]" aria-label="Previous clue">
-            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd"/></svg>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
           <div id="mobClueTap" class="flex-1 min-w-0 py-1.5 px-1.5 flex items-center gap-2 cursor-pointer select-none">
-            <span id="mobClueNum" class="badge-primary shrink-0 px-1.5 py-0.5 rounded text-xs font-bold tabular-nums">1Հ</span>
+            <span id="mobClueNum" class="badge-primary shrink-0 inline-flex items-center justify-center h-6 px-1.5 rounded text-xs font-bold leading-none tabular-nums">1Հ</span>
             <div class="min-w-0 flex-1">
               <div id="mobClueText" class="text-xs font-semibold leading-tight line-clamp-2"></div>
             </div>
           </div>
           <button id="mobCluesSheetBtn" type="button" class="w-9 shrink-0 flex items-center justify-center text-[var(--muted-foreground)] active:bg-[var(--secondary)]" aria-label="All clues">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
           </button>
           <button id="mobNextClue" type="button" class="w-9 shrink-0 flex items-center justify-center text-[var(--muted-foreground)] active:bg-[var(--secondary)]" aria-label="Next clue">
-            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/></svg>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         </div>
 
@@ -457,8 +485,8 @@
   <div id="solvedModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full max-w-md max-h-[92dvh] rounded-t-2xl sm:rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span id="solvedStarIcon" class="text-xl">⭐</span>
+        <div class="flex items-center gap-2.5">
+          <span id="solvedStarIcon" class="inline-flex items-center justify-center shrink-0"></span>
           <div>
             <h2 id="solvedHeading" class="font-editorial text-lg font-bold leading-tight"></h2>
             <p id="solvedSubheading" class="text-xs text-[var(--muted-foreground)]"></p>
@@ -495,7 +523,7 @@
 
         <div class="flex gap-2">
           <button id="btnCopyShare" type="button" class="badge-primary flex-1 py-2.5 px-4 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition active:scale-[0.98]">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span id="copyBtnLabel">Պատճենել արդյունքը</span>
           </button>
           <button id="btnNativeShare" type="button" class="hidden py-2.5 px-4 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-bold">Կիսվել</button>
@@ -503,7 +531,7 @@
 
         <!-- Prompt to play the other dialect OR celebrate 2/2 completion -->
         <button id="btnPlayOtherDialect" type="button" class="hidden w-full py-2.5 px-4 rounded-lg border border-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--primary)] text-xs font-bold transition"></button>
-        <div id="bothSolvedCallout" class="hidden px-3 py-2 rounded-lg text-center text-xs font-bold badge-success"></div>
+        <div id="bothSolvedCallout" class="hidden px-3 py-2 rounded-lg text-center text-xs font-bold flex items-center justify-center gap-1.5"></div>
 
         <div class="flex items-center justify-center px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
           <span class="text-[var(--muted-foreground)]"><span id="lblNextIn">Հաջորդ խաչբառերը՝</span> <strong id="solvedCountdown" class="font-mono text-[var(--foreground)]">--:--:--</strong></span>
@@ -531,8 +559,17 @@
   <script>
   (() => {
     // =========================================================================
-    // 0. GLOBAL I18N DICTIONARY (Armenian default; switches everything except game)
+    // 0. INTENTIONAL SVG SYMBOLS & GLOBAL I18N DICTIONARY
     // =========================================================================
+    const starSvg = (size = 14, color = 'var(--gold)') =>
+      `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" stroke="${color}" stroke-width="1.2" stroke-linejoin="round" class="inline-block shrink-0" aria-hidden="true"><polygon points="12 2.4 15 8.4 21.5 9.3 16.8 13.9 17.9 20.4 12 17.3 6.1 20.4 7.2 13.9 2.5 9.3 9 8.4 12 2.4"/></svg>`;
+
+    const checkSvg = (size = 14, color = 'var(--success)') =>
+      `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    const checkBadgeSvg = () =>
+      `<span class="w-6 h-6 rounded-full inline-flex items-center justify-center badge-success">${checkSvg(14, '#ffffff')}</span>`;
+
     const I18N = {
       hy: {
         pageTitle: "ԽԱՉԲԱՌ — Օրվա հայկական խաչբառ",
@@ -547,21 +584,18 @@
         pencilTip: "Մատիտի ռեժիմ (նախնական տառեր)",
         checkBtn: "Ստուգել",
         toolsTip: "Ստուգման և բացման գործիքներ",
-        statsTip: "Վիճակագրություն և շարքեր",
-        helpTip: "Ինչպես խաղալ",
+        menuTip: "Մենյու, վիճակագրություն և կարգավորումներ",
+        mStats: "Վիճակագրություն",
+        mHelp: "Ինչպես խաղալ",
+        mLang: "Լեզու",
         mHdrCheck: "Ստուգել",
-        mCheckSq: "Ստուգել վանդակը", mCheckSqSub: "1 տառ",
-        mCheckWd: "Ստուգել բառը", mCheckWdSub: "Ընթացիկ",
-        mCheckAll: "Ստուգել ամբողջը", mCheckAllSub: "Բոլորը",
+        mSq: "Վանդակ", mWd: "Բառ", mAll: "Ամբողջը",
         mAutoCheck: "Ինքնաստուգում",
         mHdrReveal: "Բացել",
-        mRevSq: "Բացել վանդակը",
-        mRevWd: "Բացել բառը",
-        mRevAll: "Բացել ամբողջը",
         mTheme: "Թեմա",
         themeLight: "Լուսավոր",
         themeDark: "Մութ",
-        mPhonetic: "Ֆոնետիկ մուտքագրում",
+        mPhonetic: "Ֆոնետիկ ստեղնաշար",
         mReset: "Մաքրել խաչբառը",
         on: "ԱՅՈ",
         off: "ՈՉ",
@@ -577,14 +611,14 @@
         pauseDesc: "Ժամանակաչափը կանգնեցված է։ Պատրա՞ստ եք շարունակել։",
         resume: "Շարունակել",
         almostThere: "Գրեթե պատրաստ է։ Բոլոր վանդակները լրացված են, բայց առնվազն մեկ տառ սխալ է։",
-        solvedCleanBanner: (t) => `⭐ Անսխալ լուծում՝ ${t}`,
-        solvedBanner: (t) => `✓ Խաչբառը լուծված է՝ ${t}`,
+        solvedCleanBanner: (t) => `${starSvg(14, 'var(--gold)')}<span>Անսխալ լուծում՝ ${t}</span>`,
+        solvedBanner: (t) => `${checkSvg(14, 'var(--success)')}<span>Խաչբառը լուծված է՝ ${t}</span>`,
         shareBtn: "Կիսվել",
         statsTitle: "Վիճակագրություն",
         stSolved: "Լուծված",
         stStreak: "Շարք",
         stMax: "Առավել.",
-        stGold: "Ոսկե ⭐",
+        stGold: `<span class="inline-flex items-center justify-center gap-1">Ոսկե ${starSvg(12, 'var(--gold)')}</span>`,
         stFastest: "Ամենաարագը",
         stAverage: "Միջին ժամանակը",
         stDist: "Լուծման ժամանակների բաշխում",
@@ -602,7 +636,9 @@
         shareSingleTab: "Միայն սա",
         playOtherWest: "Խաղալ այսօրուան Արեւմտահայերէնը →",
         playOtherEast: "Խաղալ այսօրվա Արևելահայերենը →",
-        bothSolvedText: "⭐⭐ Այսօրվա երկու խաչբառն էլ լուծված են (2/2)",
+        bothSolvedText: (bothGold) => bothGold
+          ? `${starSvg(14, 'var(--gold-fg)')}<span>Այսօրվա երկու խաչբառն էլ անսխալ լուծված են (2/2)</span>`
+          : `${checkSvg(14, '#ffffff')}<span>Այսօրվա երկու խաչբառն էլ լուծված են (2/2)</span>`,
         lblSolvedTime: "Ժամանակ",
         lblSolvedStreak: "Շարք 🔥",
         lblSolvedAcc: "Անսխալ",
@@ -622,7 +658,7 @@
             <li>Ամեն օր կեսգիշերին բացվում է երկու նոր խաչբառ՝ <strong>Արևելահայերեն</strong> և <strong>Արեւմտահայերէն</strong>։</li>
             <li>Սեղմեք վանդակի վրա՝ գրելու համար, կրկին սեղմեք (կամ <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>)՝ <strong>Հորիզոնական ↔ Ուղղահայաց</strong> փոխելու, իսկ <strong>կրկնակի հպումով</strong>՝ վանդակը մաքրելու համար։</li>
             <li><strong>ՈՒ</strong> (և արևելահայերենում <strong>ԵՒ</strong>) տառը զբաղեցնում է <strong>մեկ վանդակ</strong>։ Արեւմտահայերէնը գործածում է դասական ուղղագրութիւն (<strong>Ւ</strong>՝ առանձին տառ)։</li>
-            <li>Լուծեք առանց «Ստուգել» կամ «Բացել» օգնությունների՝ <strong>⭐</strong> ստանալու համար։</li>
+            <li>Լուծեք առանց «Ստուգել» կամ «Բացել» օգնությունների՝ ${starSvg(14, 'var(--gold)')} ոսկե աստղ ստանալու համար։</li>
           </ul>
         `,
       },
@@ -639,17 +675,14 @@
         pencilTip: "Pencil Mode (tentative letters)",
         checkBtn: "Check",
         toolsTip: "Check & Reveal Tools",
-        statsTip: "Statistics & Streaks",
-        helpTip: "How to Play",
+        menuTip: "Menu, Statistics & Settings",
+        mStats: "Statistics",
+        mHelp: "How to Play",
+        mLang: "Language",
         mHdrCheck: "Check",
-        mCheckSq: "Check Square", mCheckSqSub: "1 cell",
-        mCheckWd: "Check Word", mCheckWdSub: "Current",
-        mCheckAll: "Check Puzzle", mCheckAllSub: "All",
+        mSq: "Square", mWd: "Word", mAll: "Puzzle",
         mAutoCheck: "Autocheck",
         mHdrReveal: "Reveal",
-        mRevSq: "Reveal Square",
-        mRevWd: "Reveal Word",
-        mRevAll: "Reveal Puzzle",
         mTheme: "Theme",
         themeLight: "Light",
         themeDark: "Dark",
@@ -669,14 +702,14 @@
         pauseDesc: "Your timer is paused. Ready to jump back in?",
         resume: "Resume",
         almostThere: "Almost there! Every square is filled, but at least one letter isn't quite right.",
-        solvedCleanBanner: (t) => `⭐ Solved cleanly in ${t}!`,
-        solvedBanner: (t) => `✓ Puzzle solved in ${t}!`,
+        solvedCleanBanner: (t) => `${starSvg(14, 'var(--gold)')}<span>Solved cleanly in ${t}!</span>`,
+        solvedBanner: (t) => `${checkSvg(14, 'var(--success)')}<span>Puzzle solved in ${t}!</span>`,
         shareBtn: "Share Result",
         statsTitle: "Your Statistics",
         stSolved: "Solved",
         stStreak: "Streak",
         stMax: "Max",
-        stGold: "Gold ⭐",
+        stGold: `<span class="inline-flex items-center justify-center gap-1">Gold ${starSvg(12, 'var(--gold)')}</span>`,
         stFastest: "Fastest Solve",
         stAverage: "Average Solve",
         stDist: "Solve Time Distribution",
@@ -694,7 +727,9 @@
         shareSingleTab: "Current only",
         playOtherWest: "Play today's Western Armenian →",
         playOtherEast: "Play today's Eastern Armenian →",
-        bothSolvedText: "⭐⭐ Both daily puzzles solved today! (2/2)",
+        bothSolvedText: (bothGold) => bothGold
+          ? `${starSvg(14, 'var(--gold-fg)')}<span>Both daily puzzles solved cleanly today! (2/2)</span>`
+          : `${checkSvg(14, '#ffffff')}<span>Both daily puzzles solved today! (2/2)</span>`,
         lblSolvedTime: "Solve Time",
         lblSolvedStreak: "Streak 🔥",
         lblSolvedAcc: "Clean Cells",
@@ -714,7 +749,7 @@
             <li>Two new crosswords unlock every day at midnight: <strong>Eastern</strong> and <strong>Western Armenian</strong>.</li>
             <li>Tap a square to type, tap again (or press <kbd class="px-1.5 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs">Space</kbd>) to switch <strong>Across ↔ Down</strong>, or <strong>double-tap</strong> a tile to clear it.</li>
             <li><strong>ՈՒ</strong> (and <strong>ԵՒ</strong> in Eastern) fits in <strong>one square</strong>. Western Armenian uses Classical orthography (with standalone <strong>Ւ</strong>).</li>
-            <li>Solve without Check or Reveal to earn a <strong>⭐</strong>.</li>
+            <li>Solve without Check or Reveal to earn a ${starSvg(14, 'var(--gold)')} gold star.</li>
           </ul>
         `,
       }
@@ -1022,7 +1057,8 @@
       const wPr = wPuz ? store.progress[wPuz.id] : null;
       const eDone = !!(ePr && ePr.solved);
       const wDone = !!(wPr && wPr.solved);
-      return { ePuz, wPuz, ePr, wPr, eDone, wDone, count: (eDone ? 1 : 0) + (wDone ? 1 : 0) };
+      const bothGold = !!(eDone && wDone && ePr.goldStar && wPr.goldStar);
+      return { ePuz, wPuz, ePr, wPr, eDone, wDone, bothGold, count: (eDone ? 1 : 0) + (wDone ? 1 : 0) };
     }
 
     // =========================================================================
@@ -1032,9 +1068,10 @@
       const vw = window.innerWidth || document.documentElement.clientWidth || 390;
       const isMobile = vw < 768;
       const N = currentPuzzle.cols;
+      const chromePx = (N - 1) + 4; // 1px gaps + 2px frame on each side
       let boardPx;
       if (isMobile) {
-        const availW = Math.max(240, vw - 10);
+        const availW = Math.max(240, vw - 10 - chromePx);
         boardPx = Math.floor(Math.min(availW, 560));
       } else {
         boardPx = N === 7 ? 420 : 375;
@@ -1051,34 +1088,34 @@
       document.documentElement.lang = store.prefs.uiLang === 'en' ? 'en' : 'hy';
       document.title = t.pageTitle;
       $('hdrSubtitle').textContent = t.subtitle;
-      $('btnLangText').textContent = t.langBtn;
-      $('btnLang').title = t.langTitle;
       $('btnPause').title = t.pauseTip;
       $('btnPencil').title = t.pencilTip;
       $('lblPencil').textContent = t.pencil;
       $('btnTools').title = t.toolsTip;
       $('lblToolsBtn').textContent = t.checkBtn;
-      $('btnStats').title = t.statsTip;
-      $('btnHelp').title = t.helpTip;
+      $('btnMenu').title = t.menuTip;
 
       $('tabEasternLabel').textContent = t.eastTab;
       $('tabWesternLabel').textContent = t.westTab;
 
       $('menuHdrCheck').textContent = t.mHdrCheck;
-      $('mCheckSq').textContent = t.mCheckSq;
-      $('mCheckSqSub').textContent = t.mCheckSqSub;
-      $('mCheckWd').textContent = t.mCheckWd;
-      $('mCheckWdSub').textContent = t.mCheckWdSub;
-      $('mCheckAll').textContent = t.mCheckAll;
-      $('mCheckAllSub').textContent = t.mCheckAllSub;
+      $('mCheckSq').textContent = t.mSq;
+      $('mCheckWd').textContent = t.mWd;
+      $('mCheckAll').textContent = t.mAll;
       $('mAutoCheck').textContent = t.mAutoCheck;
       $('menuHdrReveal').textContent = t.mHdrReveal;
-      $('mRevSq').textContent = t.mRevSq;
-      $('mRevWd').textContent = t.mRevWd;
-      $('mRevAll').textContent = t.mRevAll;
-      $('mTheme').textContent = t.mTheme;
-      $('mPhonetic').textContent = t.mPhonetic;
+      $('mRevSq').textContent = t.mSq;
+      $('mRevWd').textContent = t.mWd;
+      $('mRevAll').textContent = t.mAll;
       $('mReset').textContent = t.mReset;
+
+      $('mStats').textContent = t.mStats;
+      $('mHelp').textContent = t.mHelp;
+      $('mLang').textContent = t.mLang;
+      $('mTheme').textContent = t.mTheme;
+      $('menuThemeLight').textContent = t.themeLight;
+      $('menuThemeDark').textContent = t.themeDark;
+      $('mPhonetic').textContent = t.mPhonetic;
 
       $('desktopClueBar').title = t.clueFlipTip;
       $('kbCaption').textContent = currentDialect === 'western' ? t.kbCaptionWest : t.kbCaptionEast;
@@ -1111,7 +1148,7 @@
       } else if (bannerKind === 'error') {
         $('statusBannerText').textContent = t.loadError;
       } else if (bannerKind === 'solved' && prog) {
-        $('statusBannerText').textContent = prog.goldStar
+        $('statusBannerText').innerHTML = prog.goldStar
           ? t.solvedCleanBanner(formatTime(prog.seconds))
           : t.solvedBanner(formatTime(prog.seconds));
       }
@@ -1119,18 +1156,18 @@
 
     function renderDialectBar() {
       const t = L();
-      const { ePr, wPr, eDone, wDone, count } = getTodayCompletion();
+      const { ePr, wPr, eDone, wDone, bothGold, count } = getTodayCompletion();
       const tabE = $('tabEastern');
       const tabW = $('tabWestern');
 
       const isE = currentDialect === 'eastern';
       tabE.setAttribute('aria-selected', isE ? 'true' : 'false');
       tabW.setAttribute('aria-selected', isE ? 'false' : 'true');
-      tabE.className = `flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-bold transition ${isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
-      tabW.className = `flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-bold transition ${!isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+      tabE.className = `flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition ${isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+      tabW.className = `flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition ${!isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
 
       const statusMarkup = (pr, done) => {
-        if (done) return pr.goldStar ? '<span>⭐</span>' : '<span class="text-[var(--success)] font-bold">✓</span>';
+        if (done) return pr.goldStar ? starSvg(14, 'var(--gold)') : checkSvg(14, 'var(--success)');
         if (pr && (hasTypedCells(pr) || pr.seconds > 0)) return '<span class="dot-prog"></span>';
         return '<span class="dot-ring"></span>';
       };
@@ -1140,10 +1177,16 @@
 
       const badge = $('dailyProgressBadge');
       badge.title = t.dailyCountTip(count);
-      badge.textContent = count === 2 ? '2/2 ★' : `${count}/2`;
-      badge.className = `shrink-0 px-2 py-1 rounded-md text-xs font-mono font-bold border tabular-nums transition ${
+      if (count === 2) {
+        badge.innerHTML = bothGold
+          ? `<span>2/2</span>${starSvg(12, 'var(--gold-fg)')}`
+          : `<span>2/2</span>${checkSvg(12, '#ffffff')}`;
+      } else {
+        badge.textContent = `${count}/2`;
+      }
+      badge.className = `shrink-0 inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-md text-xs font-mono font-bold leading-none border tabular-nums transition ${
         count === 2
-          ? 'badge-success'
+          ? (bothGold ? 'badge-gold' : 'badge-success')
           : count === 1
             ? 'border-[var(--primary)] bg-[var(--background)] text-[var(--primary)]'
             : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'
@@ -1194,14 +1237,13 @@
     function renderGrid(popSolved = false) {
       if (!currentPuzzle) return;
       const gridEl = $('crosswordGrid');
-      const { cellPx, boardPx } = computeGridMetrics();
+      const { cellPx } = computeGridMetrics();
       const N = currentPuzzle.cols;
       const activeEntry = getActiveEntry();
       const activeWordSet = new Set(activeEntry ? activeEntry.cells.map(([r, c]) => `${r},${c}`) : []);
 
       gridEl.style.gridTemplateColumns = `repeat(${N}, ${cellPx}px)`;
       gridEl.style.gridTemplateRows = `repeat(${currentPuzzle.rows}, ${cellPx}px)`;
-      gridEl.style.width = `${boardPx + 3}px`;
       gridEl.innerHTML = '';
 
       const numFont = Math.max(9, Math.round(cellPx * 0.21));
@@ -1246,7 +1288,8 @@
             lSpan.className = 'cell-letter';
             lSpan.style.fontSize = `${letterFont}px`;
             if (prog.pencil[r][c]) lSpan.classList.add('pencil');
-            else if (prog.checkedRight[r][c] || prog.revealed[r][c]) lSpan.classList.add('correct-checked');
+            else if (prog.revealed[r][c]) lSpan.classList.add('revealed-letter');
+            else if (prog.checkedRight[r][c]) lSpan.classList.add('correct-checked');
             lSpan.textContent = val;
             cell.appendChild(lSpan);
           }
@@ -1350,14 +1393,21 @@
       const t = L();
       const ac = $('autocheckPill');
       ac.textContent = store.prefs.autocheck ? t.on : t.off;
-      ac.className = `px-1.5 py-0.5 rounded text-xs font-semibold ${store.prefs.autocheck ? 'badge-primary' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}`;
+      ac.className = `inline-flex items-center justify-center h-6 px-2 rounded text-xs font-semibold leading-none ${store.prefs.autocheck ? 'badge-primary' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}`;
 
       const ph = $('phoneticPill');
       ph.textContent = store.prefs.phonetic ? t.on : t.off;
-      ph.className = `px-1.5 py-0.5 rounded text-xs font-semibold ${store.prefs.phonetic ? 'badge-primary' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}`;
+      ph.className = `inline-flex items-center justify-center h-6 px-2 rounded text-xs font-semibold leading-none ${store.prefs.phonetic ? 'badge-primary' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}`;
       $('btnTogglePhoneticBar').textContent = t.phoneticBar(store.prefs.phonetic);
 
-      $('themePill').textContent = store.prefs.theme === 'dark' ? t.themeDark : t.themeLight;
+      const segBase = 'inline-flex items-center justify-center h-6 px-2.5 rounded leading-none transition';
+      const isHy = store.prefs.uiLang !== 'en';
+      $('menuLangHy').className = `${segBase} ${isHy ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+      $('menuLangEn').className = `${segBase} ${!isHy ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+
+      const isDark = store.prefs.theme === 'dark';
+      $('menuThemeLight').className = `${segBase} ${!isDark ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
+      $('menuThemeDark').className = `${segBase} ${isDark ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
     }
 
     function escapeHtml(s) {
@@ -1537,7 +1587,7 @@
       const openModalId = ['statsModal', 'solvedModal', 'helpModal', 'cluesSheetModal'].find(id => !$(id).classList.contains('hidden'));
       if (ev.key === 'Escape') {
         if (openModalId) closeModal(openModalId);
-        $('toolsDropdown').classList.add('hidden');
+        closeDropdowns();
         return;
       }
       if (!currentPuzzle || openModalId || isPaused) return;
@@ -1678,6 +1728,8 @@
         bannerKind = 'solved';
         showBanner(
           prog.goldStar ? t.solvedCleanBanner(formatTime(prog.seconds)) : t.solvedBanner(formatTime(prog.seconds)),
+          true,
+          null,
           true
         );
         setTimeout(() => openSolvedModal(), 480);
@@ -1687,8 +1739,9 @@
       }
     }
 
-    function showBanner(text, showActionBtn, actionLabel) {
-      $('statusBannerText').textContent = text;
+    function showBanner(text, showActionBtn, actionLabel, isHtml = false) {
+      if (isHtml) $('statusBannerText').innerHTML = text;
+      else $('statusBannerText').textContent = text;
       $('statusBannerAction').textContent = actionLabel || L().shareBtn;
       $('statusBannerAction').classList.toggle('hidden', !showActionBtn);
       $('statusBanner').classList.remove('hidden');
@@ -1758,7 +1811,7 @@
         }
       }
       const accuracy = totalWhite ? Math.round((cleanCells / totalWhite) * 100) : 100;
-      const badge = pr.goldStar ? '⭐' : '✅';
+      const badge = pr.goldStar ? '⭐' : '✓';
       const streakStr = stats.currentStreak > 0 ? ` · 🔥 ${stats.currentStreak}` : '';
       const text = [
         `ԽԱՉԲԱՌ · ${t.dailyLabel(puz.number, puz.dialect)} (${formatShortDate(puz.date)})`,
@@ -1771,8 +1824,8 @@
     function buildBothShareText(ePuz, ePr, wPuz, wPr) {
       const t = L();
       const stats = computeStats();
-      const eBadge = ePr.goldStar ? '⭐' : '✅';
-      const wBadge = wPr.goldStar ? '⭐' : '✅';
+      const eBadge = ePr.goldStar ? '⭐' : '✓';
+      const wBadge = wPr.goldStar ? '⭐' : '✓';
       const streakStr = stats.currentStreak > 0 ? ` 🔥 ${stats.currentStreak}` : '';
       return [
         `${t.bothShareHeader(ePuz.number, formatShortDate(ePuz.date))}${streakStr}`,
@@ -1807,9 +1860,9 @@
       const t = L();
       const { accuracy } = buildShareText(currentPuzzle, prog);
       const stats = computeStats();
-      const { count } = getTodayCompletion();
+      const { count, bothGold } = getTodayCompletion();
 
-      $('solvedStarIcon').textContent = prog.goldStar ? '⭐' : '✅';
+      $('solvedStarIcon').innerHTML = prog.goldStar ? starSvg(24, 'var(--gold)') : checkBadgeSvg();
       $('solvedHeading').textContent = prog.goldStar ? t.solvedGoldHeading : t.solvedDoneHeading;
       $('solvedSubheading').textContent = `${t.dailyLabel(currentPuzzle.number, currentPuzzle.dialect)} · ${getPuzzleTitle(currentPuzzle)} (${formatShortDate(currentPuzzle.date)})`;
       $('solvedTimeVal').textContent = formatTime(prog.seconds);
@@ -1824,8 +1877,8 @@
       const bothBox = $('bothSolvedCallout');
       if (count === 2) {
         otherBtn.classList.add('hidden');
-        bothBox.classList.remove('hidden');
-        bothBox.textContent = t.bothSolvedText;
+        bothBox.className = `px-3 py-2 rounded-lg text-center text-xs font-bold flex items-center justify-center gap-1.5 ${bothGold ? 'badge-gold' : 'badge-success'}`;
+        bothBox.innerHTML = t.bothSolvedText(bothGold);
       } else {
         bothBox.classList.add('hidden');
         otherBtn.classList.remove('hidden');
@@ -1980,7 +2033,7 @@
       if (prog.solved) {
         stopTimer();
         bannerKind = 'solved';
-        showBanner(prog.goldStar ? t.solvedCleanBanner(formatTime(prog.seconds)) : t.solvedBanner(formatTime(prog.seconds)), true);
+        showBanner(prog.goldStar ? t.solvedCleanBanner(formatTime(prog.seconds)) : t.solvedBanner(formatTime(prog.seconds)), true, null, true);
       } else {
         hideBanner();
         startTimer();
@@ -2049,8 +2102,15 @@
       switchDialect(currentDialect === 'eastern' ? 'western' : 'eastern');
     });
 
-    $('btnStats').addEventListener('click', openStatsModal);
-    $('btnHelp').addEventListener('click', () => openModal('helpModal'));
+    function closeDropdowns() {
+      $('toolsDropdown').classList.add('hidden');
+      $('menuDropdown').classList.add('hidden');
+      $('btnTools').setAttribute('aria-expanded', 'false');
+      $('btnMenu').setAttribute('aria-expanded', 'false');
+    }
+
+    $('btnStats').addEventListener('click', () => { closeDropdowns(); openStatsModal(); });
+    $('btnHelp').addEventListener('click', () => { closeDropdowns(); openModal('helpModal'); });
     $('statusBannerAction').addEventListener('click', () => {
       if (bannerKind === 'error') { boot(); return; }
       if (currentPuzzle) openSolvedModal();
@@ -2075,10 +2135,37 @@
       renderHeader();
     });
 
-    $('btnLang').addEventListener('click', () => {
-      store.prefs.uiLang = store.prefs.uiLang === 'hy' ? 'en' : 'hy';
+    $('menuLangHy').addEventListener('click', () => {
+      if (store.prefs.uiLang === 'hy') return;
+      store.prefs.uiLang = 'hy';
       saveStore();
       renderAll();
+    });
+    $('menuLangEn').addEventListener('click', () => {
+      if (store.prefs.uiLang === 'en') return;
+      store.prefs.uiLang = 'en';
+      saveStore();
+      renderAll();
+    });
+    $('menuThemeLight').addEventListener('click', () => {
+      if (store.prefs.theme === 'light') return;
+      store.prefs.theme = 'light';
+      saveStore();
+      applyTheme();
+      updateToolPills();
+    });
+    $('menuThemeDark').addEventListener('click', () => {
+      if (store.prefs.theme === 'dark') return;
+      store.prefs.theme = 'dark';
+      saveStore();
+      applyTheme();
+      updateToolPills();
+    });
+    $('menuPhoneticBtn').addEventListener('click', () => {
+      store.prefs.phonetic = !store.prefs.phonetic;
+      saveStore();
+      if (currentPuzzle) renderKeyboard();
+      updateToolPills();
     });
 
     $('desktopClueBar').addEventListener('click', () => { if (currentPuzzle) toggleDirection(); });
@@ -2098,27 +2185,33 @@
 
     $('btnTools').addEventListener('click', (ev) => {
       ev.stopPropagation();
-      $('toolsDropdown').classList.toggle('hidden');
+      const willOpen = $('toolsDropdown').classList.contains('hidden');
+      closeDropdowns();
+      if (willOpen) {
+        $('toolsDropdown').classList.remove('hidden');
+        $('btnTools').setAttribute('aria-expanded', 'true');
+      }
+    });
+    $('btnMenu').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const willOpen = $('menuDropdown').classList.contains('hidden');
+      closeDropdowns();
+      if (willOpen) {
+        $('menuDropdown').classList.remove('hidden');
+        $('btnMenu').setAttribute('aria-expanded', 'true');
+      }
     });
     document.addEventListener('click', (ev) => {
-      if (!$('toolsDropdown').contains(ev.target) && ev.target !== $('btnTools')) {
-        $('toolsDropdown').classList.add('hidden');
-      }
+      const inTools = $('toolsDropdown').contains(ev.target) || $('btnTools').contains(ev.target);
+      const inMenu = $('menuDropdown').contains(ev.target) || $('btnMenu').contains(ev.target);
+      if (!inTools && !inMenu) closeDropdowns();
     });
 
     $('toolsDropdown').addEventListener('click', (ev) => {
       const btn = ev.target.closest('[data-tool]');
       if (!btn) return;
       const act = btn.dataset.tool;
-      $('toolsDropdown').classList.add('hidden');
-
-      if (act === 'toggle-theme') {
-        store.prefs.theme = store.prefs.theme === 'dark' ? 'light' : 'dark';
-        saveStore();
-        applyTheme();
-        updateToolPills();
-        return;
-      }
+      closeDropdowns();
       if (!currentPuzzle) return;
       const entry = getActiveEntry();
 
@@ -2131,11 +2224,6 @@
       else if (act === 'toggle-autocheck') {
         store.prefs.autocheck = !store.prefs.autocheck;
         saveStore();
-        updateToolPills();
-      } else if (act === 'toggle-phonetic') {
-        store.prefs.phonetic = !store.prefs.phonetic;
-        saveStore();
-        renderKeyboard();
         updateToolPills();
       } else if (act === 'clear-puzzle') {
         delete store.progress[currentPuzzle.id];
