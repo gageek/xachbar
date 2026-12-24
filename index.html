@@ -234,24 +234,23 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
   <div id="appShell" class="flex flex-col w-full pb-3">
 
-    <!-- Top Editorial Masthead / Mobile Slim Bar (Option A: Clean Split) -->
+    <!-- Top Editorial Masthead / Mobile Slim Bar (Option A: Stacked 2-Line Masthead) -->
     <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-30">
-      <div class="max-w-[460px] lg:max-w-[1080px] mx-auto px-2.5 sm:px-4 h-12 lg:h-14 flex items-center justify-between gap-2">
-        <!-- Brand + Inline Daily Number -->
-        <div class="flex items-center gap-2 min-w-0">
-          <h1 class="font-editorial text-base sm:text-xl md:text-2xl font-bold tracking-tight leading-none whitespace-nowrap">ԽԱՉԲԱՌ</h1>
-          <div class="inline-flex items-center gap-1 text-xs font-mono font-semibold leading-none text-[var(--muted-foreground)] shrink-0">
-            <span id="hdrPuzzleNum">#—</span>
-            <span id="hdrPuzzleDate" class="hidden sm:inline font-sans font-normal"></span>
+      <div class="max-w-[460px] lg:max-w-[1080px] mx-auto px-2.5 sm:px-4 h-14 flex items-center justify-between gap-2">
+        <!-- Stacked 2-Line Brand + #Num · Date -->
+        <div class="flex flex-col justify-center min-w-0">
+          <h1 class="font-editorial text-base lg:text-xl font-bold tracking-tight leading-none whitespace-nowrap">ԽԱՉԲԱՌ</h1>
+          <div class="mt-1 inline-flex items-center gap-1 text-xs font-medium leading-none text-[var(--muted-foreground)] whitespace-nowrap">
+            <span id="hdrPuzzleNum" class="font-mono font-semibold">#—</span>
+            <span>·</span>
+            <span id="hdrPuzzleDate"></span>
           </div>
-          <span id="hdrSubtitle" class="hidden md:inline text-xs text-[var(--muted-foreground)] font-medium leading-none tracking-wide truncate">Օրվա հայկական խաչբառ</span>
-          <span id="hdrSizeBadge" class="hidden lg:inline-flex items-center justify-center h-6 px-2 rounded-full text-xs font-medium leading-none bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
         </div>
 
         <!-- Right Controls (4 crisp controls: Timer, Pencil, Check/Reveal, Menu) -->
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 lg:gap-1.5 shrink-0">
           <!-- Timer + Pause -->
-          <button id="btnPause" type="button" class="inline-flex items-center justify-center gap-1 h-8 px-1.5 sm:px-2 rounded-md hover:bg-[var(--secondary)] text-xs font-mono tabular-nums font-semibold leading-none">
+          <button id="btnPause" type="button" class="inline-flex items-center justify-center gap-1 h-8 px-1.5 lg:px-2 rounded-md hover:bg-[var(--secondary)] text-xs font-mono tabular-nums font-semibold leading-none">
             <span id="timerDisplay">0:00</span>
             <svg id="iconPause" class="w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
           </button>
@@ -264,9 +263,9 @@
 
           <!-- Check & Reveal Dropdown (Focused Assist Menu) -->
           <div class="relative">
-            <button id="btnTools" type="button" class="inline-flex items-center justify-center gap-1 h-8 w-8 sm:w-auto sm:px-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-semibold leading-none transition" aria-expanded="false">
-              <span id="lblToolsBtn" class="hidden sm:inline">Ստուգել</span>
-              <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <button id="btnTools" type="button" class="inline-flex items-center justify-center gap-1 h-8 w-8 lg:w-auto lg:px-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-semibold leading-none transition" aria-expanded="false">
+              <span id="lblToolsBtn" class="hidden lg:inline">Ստուգել</span>
+              <svg class="w-4 h-4 lg:w-3.5 lg:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </button>
             <div id="toolsDropdown" class="hidden absolute right-0 mt-1.5 w-64 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-3 space-y-3 z-50 text-xs">
               <div class="space-y-1.5">
@@ -1087,7 +1086,6 @@
       const t = L();
       document.documentElement.lang = store.prefs.uiLang === 'en' ? 'en' : 'hy';
       document.title = t.pageTitle;
-      $('hdrSubtitle').textContent = t.subtitle;
       $('btnPause').title = t.pauseTip;
       $('btnPencil').title = t.pencilTip;
       $('lblPencil').textContent = t.pencil;
@@ -1225,12 +1223,8 @@
     }
 
     function renderHeader() {
-      const t = L();
       $('hdrPuzzleNum').textContent = `#${currentPuzzle.number}`;
-      $('hdrPuzzleDate').textContent = `· ${formatShortDate(currentPuzzle.date)}`;
-      const sz = t.sizeMap[currentPuzzle.size] || currentPuzzle.size;
-      const df = t.diffMap[currentPuzzle.difficulty] || currentPuzzle.difficulty;
-      $('hdrSizeBadge').textContent = `${sz} · ${df}`;
+      $('hdrPuzzleDate').textContent = formatShortDate(currentPuzzle.date);
       $('deskTitleLine').textContent = getPuzzleTitle(currentPuzzle);
 
       $('timerDisplay').textContent = formatTime(prog.seconds);
