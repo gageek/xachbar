@@ -26,7 +26,6 @@
       --gold-bg: #d48817;
       --gold-fg: #ffffff;
       --success: #2f855a;
-      --warning: #b7791f;
       --error: #c53030;
     }
     :root[data-theme="dark"] {
@@ -46,7 +45,6 @@
       --gold-bg: #d48817;
       --gold-fg: #ffffff;
       --success: #48bb78;
-      --warning: #ecc94b;
       --error: #f56565;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -59,7 +57,10 @@
     .font-editorial {
       font-family: 'Noto Serif Armenian', 'Mshtakan', Georgia, 'Times New Roman', serif;
     }
-    .hidden { display: none !important; }
+    #cluesSheetModal.hidden, #statsModal.hidden, #solvedModal.hidden, #helpModal.hidden,
+    #pauseOverlay.hidden, #shareModeToggle.hidden, #bothSolvedCallout.hidden,
+    #toolsDropdown.hidden, #menuDropdown.hidden, #statusBanner.hidden,
+    #statusBannerAction.hidden, #btnNativeShare.hidden, #btnPlayOtherDialect.hidden { display: none !important; }
     #crosswordGrid {
       display: grid;
       gap: 1px;
@@ -69,19 +70,11 @@
     #armenianKeyboard { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .dot-ring {
       display: inline-block;
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
       border: 1.5px solid var(--muted-foreground, #5c5b57);
       opacity: 0.65;
-    }
-    .dot-prog {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      border: 1.5px solid var(--warning, #b7791f);
-      background: linear-gradient(90deg, var(--warning, #b7791f) 50%, transparent 50%);
     }
     .dialect-tab-active {
       background: var(--card, #ffffff);
@@ -243,7 +236,7 @@
 
     <!-- Top Editorial Masthead / Mobile Slim Bar (Option A: Clean Split) -->
     <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-30">
-      <div class="max-w-5xl mx-auto px-2.5 sm:px-4 h-12 md:h-14 flex items-center justify-between gap-2">
+      <div class="max-w-[460px] lg:max-w-[1080px] mx-auto px-2.5 sm:px-4 h-12 lg:h-14 flex items-center justify-between gap-2">
         <!-- Brand + Inline Daily Number -->
         <div class="flex items-baseline gap-2 min-w-0">
           <h1 class="font-editorial text-base sm:text-xl md:text-2xl font-bold tracking-tight leading-none whitespace-nowrap">ԽԱՉԲԱՌ</h1>
@@ -344,10 +337,10 @@
       </div>
     </header>
 
-    <!-- Option A: Sub-Header Eastern / Western Dialect Switcher + Daily 0/2..2/2 Badge -->
+    <!-- Option A: Sub-Header Eastern / Western Dialect Switcher + Daily 0/2..2/2 Badge (always centered over board) -->
     <div id="dialectBar" class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] z-10">
-      <div class="max-w-5xl mx-auto px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2">
-        <div class="flex-1 sm:flex-none sm:w-[360px] grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--secondary)]" role="tablist" aria-label="Armenian dialect switcher">
+      <div class="max-w-[460px] lg:max-w-[440px] mx-auto px-2.5 sm:px-0 py-1.5 flex items-center justify-between gap-2">
+        <div class="flex-1 grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[var(--secondary)]" role="tablist" aria-label="Armenian dialect switcher">
           <button id="tabEastern" type="button" role="tab" aria-selected="true" class="flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition dialect-tab-active">
             <span id="tabEasternLabel" class="truncate">Արևելահայերեն</span>
             <span id="tabEasternStatus" class="shrink-0 inline-flex items-center justify-center"></span>
@@ -363,7 +356,7 @@
 
     <!-- Status / Toast Banner -->
     <div id="statusBanner" class="hidden shrink-0 border-b border-[var(--border)] bg-[var(--card)]">
-      <div class="max-w-5xl mx-auto px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+      <div class="max-w-[460px] lg:max-w-[1080px] mx-auto px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
         <span id="statusBannerText" class="font-medium inline-flex items-center gap-1.5"></span>
         <div class="flex items-center gap-2 shrink-0">
           <button id="statusBannerAction" type="button" class="hidden badge-primary px-2.5 py-1 rounded font-semibold"></button>
@@ -372,14 +365,23 @@
       </div>
     </div>
 
-    <!-- Main Workspace -->
-    <main class="flex flex-col md:flex-row md:max-w-5xl md:w-full md:mx-auto md:px-4 md:py-4 md:gap-6">
+    <!-- Main Workspace (Centered column on mobile/tablet; symmetric Across | CENTERED GAME | Down on wide viewports) -->
+    <main class="w-full max-w-[460px] mx-auto flex flex-col items-center lg:max-w-[1080px] lg:px-4 lg:py-5 lg:grid lg:grid-cols-[1fr_440px_1fr] lg:items-start lg:gap-6">
 
-      <!-- Left Column (Grid + Active Clue + Armenian Keyboard) -->
-      <section class="flex flex-col items-center w-full md:w-[440px] md:flex-none">
+      <!-- Desktop Left Column: Across Clues -->
+      <aside class="hidden lg:flex flex-col rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden max-h-[600px] min-w-0">
+        <div class="px-3.5 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
+          <h2 id="hdrAcross" class="text-xs font-bold uppercase tracking-wider">Հորիզոնական</h2>
+          <span id="acrossCount" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+        </div>
+        <div id="acrossList" class="flex-1 overflow-y-auto thin-scroll divide-y divide-[var(--card-border)]"></div>
+      </aside>
+
+      <!-- Center Column: Active Clue + Crossword Grid + Armenian Keyboard -->
+      <section class="flex flex-col items-center w-full lg:w-[440px]">
 
         <!-- Desktop Active Clue Banner -->
-        <div id="desktopClueBar" class="hidden md:flex w-full items-center gap-2.5 px-3.5 py-2.5 mb-3 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer select-none">
+        <div id="desktopClueBar" class="hidden lg:flex w-full items-center gap-2.5 px-3.5 py-2.5 mb-3 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer select-none">
           <span id="deskClueNum" class="badge-primary shrink-0 inline-flex items-center justify-center h-6 px-2 rounded font-bold text-xs leading-none tabular-nums">1Հ</span>
           <div class="min-w-0 flex-1">
             <div id="deskCluePrimary" class="text-sm font-semibold leading-snug"></div>
@@ -388,8 +390,8 @@
         </div>
 
         <!-- Centered Full-Width Crossword Grid Container -->
-        <div id="gridStage" class="w-full flex flex-col items-center justify-center px-1 py-2 md:p-0 relative">
-          <div class="hidden md:flex w-full items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
+        <div id="gridStage" class="w-full flex flex-col items-center justify-center px-1 py-2 lg:p-0 relative">
+          <div class="hidden lg:flex w-full items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
             <span id="deskTitleLine" class="font-medium truncate"></span>
             <span id="deskProgressText" class="tabular-nums font-mono">0/0</span>
           </div>
@@ -406,8 +408,8 @@
           </div>
         </div>
 
-        <!-- Mobile Pinned Active Clue Bar -->
-        <div id="mobileClueBar" class="md:hidden shrink-0 w-full bg-[var(--card)] border-t border-b border-[var(--border)] flex items-stretch min-h-[50px]">
+        <!-- Mobile/Tablet Pinned Active Clue Bar -->
+        <div id="mobileClueBar" class="lg:hidden shrink-0 w-full bg-[var(--card)] border-t border-b sm:border sm:rounded-lg border-[var(--border)] flex items-stretch min-h-[50px]">
           <button id="mobPrevClue" type="button" class="w-9 shrink-0 flex items-center justify-center text-[var(--muted-foreground)] active:bg-[var(--secondary)]" aria-label="Previous clue">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
@@ -426,8 +428,8 @@
         </div>
 
         <!-- Standard Armenian Phonetic Keyboard (BARDL 4x10 — adapts ԵՒ / Ւ per dialect) -->
-        <div id="keyboardWrap" class="shrink-0 w-full bg-[var(--background)] px-1 pt-1.5 pb-2 md:px-0 md:pt-3 md:pb-0">
-          <div class="hidden md:flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
+        <div id="keyboardWrap" class="shrink-0 w-full bg-[var(--background)] px-1 pt-1.5 pb-2 sm:px-0 lg:pt-3 lg:pb-0">
+          <div class="hidden lg:flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
             <span id="kbCaption">Հայերեն ֆոնետիկ ստեղնաշար (ՈՒ և ԵՒ = 1 վանդակ)</span>
             <button id="btnTogglePhoneticBar" type="button" class="underline hover:text-[var(--foreground)]"></button>
           </div>
@@ -435,23 +437,13 @@
         </div>
       </section>
 
-      <!-- Right Column (Desktop Side-by-Side Clues Lists) -->
-      <aside class="hidden md:grid md:flex-1 md:grid-cols-2 md:gap-4 md:min-w-0">
-        <div class="flex flex-col rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden max-h-[600px]">
-          <div class="px-3.5 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
-            <h2 id="hdrAcross" class="text-xs font-bold uppercase tracking-wider">Հորիզոնական</h2>
-            <span id="acrossCount" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
-          </div>
-          <div id="acrossList" class="flex-1 overflow-y-auto thin-scroll divide-y divide-[var(--card-border)]"></div>
+      <!-- Desktop Right Column: Down Clues -->
+      <aside class="hidden lg:flex flex-col rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden max-h-[600px] min-w-0">
+        <div class="px-3.5 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
+          <h2 id="hdrDown" class="text-xs font-bold uppercase tracking-wider">Ուղղահայաց</h2>
+          <span id="downCount" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
         </div>
-
-        <div class="flex flex-col rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden max-h-[600px]">
-          <div class="px-3.5 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
-            <h2 id="hdrDown" class="text-xs font-bold uppercase tracking-wider">Ուղղահայաց</h2>
-            <span id="downCount" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
-          </div>
-          <div id="downList" class="flex-1 overflow-y-auto thin-scroll divide-y divide-[var(--card-border)]"></div>
-        </div>
+        <div id="downList" class="flex-1 overflow-y-auto thin-scroll divide-y divide-[var(--card-border)]"></div>
       </aside>
     </main>
   </div>
@@ -569,6 +561,13 @@
 
     const checkBadgeSvg = () =>
       `<span class="w-6 h-6 rounded-full inline-flex items-center justify-center badge-success">${checkSvg(14, '#ffffff')}</span>`;
+
+    const progressRingSvg = (pct) => {
+      const C = 43.98;
+      const clamped = Math.max(0.16, Math.min(0.94, pct));
+      const offset = (C * (1 - clamped)).toFixed(2);
+      return `<svg width="14" height="14" viewBox="0 0 20 20" class="inline-block shrink-0" style="transform:rotate(-90deg)" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="2.6"/><circle cx="10" cy="10" r="7" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${offset}"/></svg>`;
+    };
 
     const I18N = {
       hy: {
@@ -1066,15 +1065,16 @@
     // =========================================================================
     function computeGridMetrics() {
       const vw = window.innerWidth || document.documentElement.clientWidth || 390;
-      const isMobile = vw < 768;
       const N = currentPuzzle.cols;
       const chromePx = (N - 1) + 4; // 1px gaps + 2px frame on each side
       let boardPx;
-      if (isMobile) {
+      if (vw < 640) {
         const availW = Math.max(240, vw - 10 - chromePx);
-        boardPx = Math.floor(Math.min(availW, 560));
+        boardPx = Math.floor(Math.min(availW, 450 - chromePx));
+      } else if (vw < 1024) {
+        boardPx = Math.floor(444 - chromePx);
       } else {
-        boardPx = N === 7 ? 420 : 375;
+        boardPx = Math.floor((N === 7 ? 436 : 395) - chromePx);
       }
       const cellPx = Math.floor(boardPx / N);
       return { cellPx, boardPx: cellPx * N };
@@ -1156,7 +1156,7 @@
 
     function renderDialectBar() {
       const t = L();
-      const { ePr, wPr, eDone, wDone, bothGold, count } = getTodayCompletion();
+      const { ePuz, wPuz, ePr, wPr, eDone, wDone, bothGold, count } = getTodayCompletion();
       const tabE = $('tabEastern');
       const tabW = $('tabWestern');
 
@@ -1166,14 +1166,29 @@
       tabE.className = `flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition ${isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
       tabW.className = `flex items-center justify-center gap-1.5 h-8 px-2 rounded-md text-xs font-bold leading-none transition ${!isE ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
 
-      const statusMarkup = (pr, done) => {
+      const getFillRatio = (puz, pr) => {
+        if (!puz || !pr || !pr.cells) return 0;
+        let total = 0, filled = 0;
+        for (let r = 0; r < puz.rows; r++) {
+          for (let c = 0; c < puz.cols; c++) {
+            if (puz.grid[r][c] !== null) {
+              total++;
+              if (pr.cells[r] && pr.cells[r][c]) filled++;
+            }
+          }
+        }
+        return total ? filled / total : 0;
+      };
+
+      const statusMarkup = (puz, pr, done) => {
         if (done) return pr.goldStar ? starSvg(14, 'var(--gold)') : checkSvg(14, 'var(--success)');
-        if (pr && (hasTypedCells(pr) || pr.seconds > 0)) return '<span class="dot-prog"></span>';
+        const ratio = getFillRatio(puz, pr);
+        if (ratio > 0) return progressRingSvg(ratio);
         return '<span class="dot-ring"></span>';
       };
 
-      $('tabEasternStatus').innerHTML = statusMarkup(ePr, eDone);
-      $('tabWesternStatus').innerHTML = statusMarkup(wPr, wDone);
+      $('tabEasternStatus').innerHTML = statusMarkup(ePuz, ePr, eDone);
+      $('tabWesternStatus').innerHTML = statusMarkup(wPuz, wPr, wDone);
 
       const badge = $('dailyProgressBadge');
       badge.title = t.dailyCountTip(count);
