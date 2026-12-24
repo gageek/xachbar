@@ -270,7 +270,7 @@
             </button>
             <div id="toolsDropdown" class="hidden absolute right-0 mt-1.5 w-64 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-3 space-y-3 z-50 text-xs">
               <div class="space-y-1.5">
-                <div id="menuHdrCheck" class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Ստուգել</div>
+                <div id="menuHdrCheck" class="font-bold uppercase tracking-wider leading-none text-[var(--muted-foreground)]">Ստուգել</div>
                 <div class="grid grid-cols-3 gap-1.5">
                   <button data-tool="check-square" id="mCheckSq" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none inline-flex items-center justify-center transition">Վանդակ</button>
                   <button data-tool="check-word" id="mCheckWd" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none inline-flex items-center justify-center transition">Բառ</button>
@@ -278,7 +278,7 @@
                 </div>
               </div>
               <div class="space-y-1.5">
-                <div id="menuHdrReveal" class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Բացել</div>
+                <div id="menuHdrReveal" class="font-bold uppercase tracking-wider leading-none text-[var(--muted-foreground)]">Բացել</div>
                 <div class="grid grid-cols-3 gap-1.5">
                   <button data-tool="reveal-square" id="mRevSq" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none inline-flex items-center justify-center transition">Վանդակ</button>
                   <button data-tool="reveal-word" id="mRevWd" type="button" class="h-8 px-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none inline-flex items-center justify-center transition">Բառ</button>
@@ -286,11 +286,11 @@
                 </div>
               </div>
               <div class="pt-2 border-t border-[var(--card-border)] space-y-1">
-                <button data-tool="toggle-autocheck" type="button" class="w-full py-1.5 px-1.5 rounded-md hover:bg-[var(--secondary)] flex items-center justify-between transition">
-                  <span id="mAutoCheck" class="font-medium">Ինքնաստուգում</span>
+                <button data-tool="toggle-autocheck" type="button" class="w-full h-8 px-1.5 rounded-md hover:bg-[var(--secondary)] flex items-center justify-between leading-none transition">
+                  <span id="mAutoCheck" class="font-medium leading-none">Ինքնաստուգում</span>
                   <span id="autocheckPill" class="inline-flex items-center justify-center h-6 px-2 rounded text-xs font-semibold leading-none bg-[var(--secondary)] text-[var(--muted-foreground)]">ՈՉ</span>
                 </button>
-                <button data-tool="clear-puzzle" id="mReset" type="button" class="w-full text-left py-1.5 px-1.5 rounded-md hover:bg-[var(--secondary)] font-semibold text-[var(--error)] transition">Մաքրել խաչբառը</button>
+                <button data-tool="clear-puzzle" id="mReset" type="button" class="w-full h-8 px-1.5 rounded-md hover:bg-[var(--secondary)] flex items-center font-semibold leading-none text-[var(--error)] transition">Մաքրել խաչբառը</button>
               </div>
             </div>
           </div>
@@ -301,33 +301,33 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
             </button>
             <div id="menuDropdown" class="hidden absolute right-0 mt-1.5 w-64 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-3 space-y-2.5 z-50 text-xs">
-              <div class="space-y-1">
-                <button id="btnStats" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold transition">
+              <div class="space-y-1.5">
+                <button id="btnStats" type="button" class="w-full h-9 flex items-center gap-2.5 px-2.5 rounded-lg bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none transition">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-                  <span id="mStats">Վիճակագրություն</span>
+                  <span id="mStats" class="leading-none">Վիճակագրություն</span>
                 </button>
-                <button id="btnHelp" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold transition">
+                <button id="btnHelp" type="button" class="w-full h-9 flex items-center gap-2.5 px-2.5 rounded-lg bg-[var(--background)] hover:bg-[var(--secondary)] font-semibold leading-none transition">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-                  <span id="mHelp">Ինչպես խաղալ</span>
+                  <span id="mHelp" class="leading-none">Ինչպես խաղալ</span>
                 </button>
               </div>
-              <div class="pt-2.5 border-t border-[var(--card-border)] space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span id="mLang" class="font-medium">Լեզու</span>
-                  <div class="inline-flex p-0.5 rounded-md bg-[var(--secondary)] font-bold">
+              <div class="pt-2 border-t border-[var(--card-border)] space-y-1">
+                <div class="h-8 px-1.5 flex items-center justify-between gap-2 leading-none">
+                  <span id="mLang" class="font-medium leading-none">Լեզու</span>
+                  <div class="inline-flex items-center p-0.5 rounded-md bg-[var(--secondary)] font-bold">
                     <button id="menuLangHy" type="button" class="inline-flex items-center justify-center h-6 px-2.5 rounded leading-none transition">ՀԱՅ</button>
                     <button id="menuLangEn" type="button" class="inline-flex items-center justify-center h-6 px-2.5 rounded leading-none transition">EN</button>
                   </div>
                 </div>
-                <div class="flex items-center justify-between gap-2">
-                  <span id="mTheme" class="font-medium">Թեմա</span>
-                  <div class="inline-flex p-0.5 rounded-md bg-[var(--secondary)] font-semibold">
+                <div class="h-8 px-1.5 flex items-center justify-between gap-2 leading-none">
+                  <span id="mTheme" class="font-medium leading-none">Թեմա</span>
+                  <div class="inline-flex items-center p-0.5 rounded-md bg-[var(--secondary)] font-semibold">
                     <button id="menuThemeLight" type="button" class="inline-flex items-center justify-center h-6 px-2.5 rounded leading-none transition">Լուսավոր</button>
                     <button id="menuThemeDark" type="button" class="inline-flex items-center justify-center h-6 px-2.5 rounded leading-none transition">Մութ</button>
                   </div>
                 </div>
-                <button id="menuPhoneticBtn" type="button" class="w-full flex items-center justify-between gap-2 py-1 rounded-md hover:bg-[var(--secondary)] transition">
-                  <span id="mPhonetic" class="font-medium">Ֆոնետիկ մուտքագրում</span>
+                <button id="menuPhoneticBtn" type="button" class="w-full h-8 px-1.5 rounded-md hover:bg-[var(--secondary)] flex items-center justify-between gap-2 leading-none transition">
+                  <span id="mPhonetic" class="font-medium leading-none">Ֆոնետիկ մուտքագրում</span>
                   <span id="phoneticPill" class="inline-flex items-center justify-center h-6 px-2 rounded text-xs font-semibold leading-none badge-primary">ԱՅՈ</span>
                 </button>
               </div>
