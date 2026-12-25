@@ -6,7 +6,7 @@
   <title>ԽԱՉԲԱՌ — Օրվա հայկական խաչբառ</title>
   <meta name="description" content="ԽԱՉԲԱՌ (khach.bar) — Ամեն օր մեկ արևելահայերեն և մեկ արեւմտահայերէն խաչբառ։" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121212'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='20' fill='%23ffffff'%3E%D4%BD%3C/text%3E%3C/svg%3E" />
-  <link rel="preload" href="./puzzles.json?v=367" as="fetch" crossorigin />
+  <link rel="preload" href="./puzzles.json?v=368" as="fetch" crossorigin />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root, :root[data-theme="light"] {
@@ -785,14 +785,14 @@
             let cc = c;
             while (cc < cols && grid[r][cc] !== null) { cells.push([r, cc]); ans.push(grid[r][cc]); cc++; }
             const w = wordsMap[ans.join('')];
-            across.push({ dir: 'A', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3] });
+            across.push({ dir: 'A', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3], source: w[4] || null });
           }
           if (startsD) {
             const cells = [], ans = [];
             let rr = r;
             while (rr < rows && grid[rr][c] !== null) { cells.push([rr, c]); ans.push(grid[rr][c]); rr++; }
             const w = wordsMap[ans.join('')];
-            down.push({ dir: 'D', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3] });
+            down.push({ dir: 'D', number: num, cells, answer: ans, word: w[0], translit: w[1], clue_en: w[2], clue_hy: w[3], source: w[4] || null });
           }
           num++;
         }
@@ -1918,16 +1918,63 @@
         otherBtn.textContent = targetPuz.dialect === 'eastern' ? t.playOtherWest : t.playOtherEast;
       }
 
+      function getWordSourceLink(entry, dialect) {
+        const isEn = store.prefs.uiLang === 'en';
+        const src = entry.source;
+        if (src && src[0] === 'wp') {
+          const [, hyTitle, enTitle, hywTitle] = src;
+          if (isEn) {
+            return {
+              label: 'Wikipedia',
+              url: `https://en.wikipedia.org/wiki/${encodeURIComponent(enTitle.replace(/ /g, '_'))}`
+            };
+          }
+          if (dialect === 'western' && hywTitle) {
+            return {
+              label: 'Ուիքիփետիա',
+              url: `https://hyw.wikipedia.org/wiki/${encodeURIComponent(hywTitle.replace(/ /g, '_'))}`
+            };
+          }
+          return {
+            label: 'Վիքիպեդիա',
+            url: `https://hy.wikipedia.org/wiki/${encodeURIComponent((hyTitle || enTitle).replace(/ /g, '_'))}`
+          };
+        }
+        if (src && src[0] === 'wk') {
+          const [, hyTitle, enTitle] = src;
+          if (isEn || !hyTitle) {
+            return {
+              label: isEn ? 'Wiktionary' : 'Վիքիբառարան',
+              url: `https://en.wiktionary.org/wiki/${encodeURIComponent(enTitle || hyTitle)}#Armenian`
+            };
+          }
+          return {
+            label: 'Վիքիբառարան',
+            url: `https://hy.wiktionary.org/wiki/${encodeURIComponent(hyTitle)}`
+          };
+        }
+        let q = entry.word.toLowerCase();
+        if (dialect === 'eastern') q = q.replace(/եւ/g, 'և');
+        const langParam = isEn ? 'en' : (dialect === 'western' ? 'hy_LB' : 'hy_AM');
+        const dtParam = isEn ? 'HY_EN' : 'HY_HY';
+        return {
+          label: isEn ? 'Nayiri' : 'Նայիրի',
+          url: `http://www.nayiri.com/search?l=${langParam}&dt=${dtParam}&query=${encodeURIComponent(q)}`
+        };
+      }
+
       const rev = $('solvedWordsReview');
       rev.innerHTML = '';
       for (const e of [...targetPuz.across, ...targetPuz.down]) {
+        const srcLink = getWordSourceLink(e, targetPuz.dialect);
         const row = document.createElement('div');
-        row.className = 'py-1 border-b border-[var(--card-border)] last:border-b-0';
+        row.className = 'py-1.5 border-b border-[var(--card-border)] last:border-b-0';
         row.innerHTML = `
-          <div class="flex items-baseline justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
             <span><strong class="font-mono text-[var(--primary)]">${dirBadge(e)}</strong> <strong>${escapeHtml(e.word)}</strong> <span class="text-[var(--muted-foreground)]">(${escapeHtml(e.translit)})</span></span>
+            <a href="${srcLink.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-0.5 text-xs font-medium text-[var(--primary)] hover:underline">${escapeHtml(srcLink.label)}<span aria-hidden="true">↗</span></a>
           </div>
-          <div class="text-[var(--foreground)]">${escapeHtml(getClueText(e))}</div>
+          <div class="text-[var(--foreground)] mt-0.5">${escapeHtml(getClueText(e))}</div>
         `;
         rev.appendChild(row);
       }
@@ -2321,7 +2368,7 @@
     async function boot() {
       try {
         hideBanner();
-        const res = await fetch('./puzzles.json?v=367');
+        const res = await fetch('./puzzles.json?v=368');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!data || !data.eastern || !data.western) throw new Error('Invalid puzzle data');
