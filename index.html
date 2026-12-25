@@ -1899,7 +1899,8 @@
 
       $('solvedStarIcon').innerHTML = targetPr.goldStar ? starSvg(24, 'var(--gold)') : checkBadgeSvg();
       $('solvedHeading').textContent = targetPr.goldStar ? t.solvedGoldHeading : t.solvedDoneHeading;
-      $('solvedSubheading').textContent = `${t.dailyLabel(targetPuz.number, targetPuz.dialect)} · ${getPuzzleTitle(targetPuz)} (${formatShortDate(targetPuz.date)})`;
+      const dialectName = targetPuz.dialect === 'western' ? t.westTab : t.eastTab;
+      $('solvedSubheading').textContent = `#${targetPuz.number} · ${dialectName} · ${formatShortDate(targetPuz.date)}`;
       $('solvedTimeVal').textContent = formatTime(targetPr.seconds);
       $('solvedStreakVal').textContent = `${stats.currentStreak}`;
       $('solvedAccuracyVal').textContent = `${accuracy}%`;
