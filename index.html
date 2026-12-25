@@ -25,6 +25,14 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121212'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='20' fill='%23ffffff'%3E%D4%BD%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://khach.bar/apple-touch-icon.png" />
   <link rel="preload" href="./puzzles.json?v=368" as="fetch" crossorigin />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZG8G0FGVZ8"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZG8G0FGVZ8');
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root, :root[data-theme="light"] {
@@ -571,8 +579,15 @@
     </div>
   </div>
 
-  <script>
+  <script id="appScript">
   (() => {
+    const startedPuzzles = new Set();
+    function trackEvent(name, params = {}) {
+      try {
+        if (typeof window.gtag === 'function') window.gtag('event', name, params);
+      } catch {}
+    }
+
     // =========================================================================
     // 0. INTENTIONAL SVG SYMBOLS & GLOBAL I18N DICTIONARY
     // =========================================================================
@@ -1522,6 +1537,15 @@
       if (isPaused || prog.solved) return;
       if (currentPuzzle.grid[selR][selC] === null) return;
 
+      if (!startedPuzzles.has(currentPuzzle.id)) {
+        startedPuzzles.add(currentPuzzle.id);
+        trackEvent('puzzle_started', {
+          dialect: currentPuzzle.dialect,
+          puzzle_number: currentPuzzle.number,
+          puzzle_size: `${currentPuzzle.rows}x${currentPuzzle.cols}`
+        });
+      }
+
       if (!prog.revealed[selR][selC] && !prog.checkedRight[selR][selC]) {
         prog.cells[selR][selC] = token;
         prog.pencil[selR][selC] = pencilMode;
@@ -1770,6 +1794,21 @@
             prog.pencil[r][c] = false;
         saveStore();
         stopTimer();
+        trackEvent('puzzle_solved', {
+          dialect: currentPuzzle.dialect,
+          puzzle_number: currentPuzzle.number,
+          puzzle_size: `${currentPuzzle.rows}x${currentPuzzle.cols}`,
+          solve_seconds: prog.seconds,
+          gold_star: prog.goldStar,
+          used_assist: prog.usedAssist
+        });
+        const _doneToday = getTodayCompletion();
+        if (_doneToday.count === 2) {
+          trackEvent('daily_both_solved', {
+            puzzle_number: currentPuzzle.number,
+            both_gold: _doneToday.bothGold
+          });
+        }
         renderDialectBar();
         renderHeader();
         renderGrid(true);
@@ -2012,6 +2051,10 @@
           </div>
           <div class="text-[var(--foreground)] mt-0.5">${escapeHtml(getClueText(e))}</div>
         `;
+        const srcType = (e.source && e.source[0] === 'wp') ? 'wikipedia' : (e.source && e.source[0] === 'wk') ? 'wiktionary' : 'nayiri';
+        row.querySelector('a').addEventListener('click', () => {
+          trackEvent('source_link_clicked', { source: srcType, dialect: targetPuz.dialect });
+        });
         rev.appendChild(row);
       }
     }
@@ -2133,6 +2176,7 @@
       currentDialect = dialect;
       store.prefs.dialect = dialect;
       saveStore();
+      trackEvent('dialect_switched', { dialect });
       loadPuzzle(getTodayPuzzle(dialect));
     }
 
@@ -2256,12 +2300,14 @@
       if (store.prefs.uiLang === 'hy') return;
       store.prefs.uiLang = 'hy';
       saveStore();
+      trackEvent('language_switched', { language: 'hy' });
       renderAll();
     });
     $('menuLangEn').addEventListener('click', () => {
       if (store.prefs.uiLang === 'en') return;
       store.prefs.uiLang = 'en';
       saveStore();
+      trackEvent('language_switched', { language: 'en' });
       renderAll();
     });
     $('menuThemeLight').addEventListener('click', () => {
@@ -2270,6 +2316,7 @@
       applyTheme();
       updateToolPills();
       saveStore();
+      trackEvent('theme_switched', { theme: 'light' });
     });
     $('menuThemeDark').addEventListener('click', () => {
       if (store.prefs.theme === 'dark') return;
@@ -2277,6 +2324,7 @@
       applyTheme();
       updateToolPills();
       saveStore();
+      trackEvent('theme_switched', { theme: 'dark' });
     });
     $('menuPhoneticBtn').addEventListener('click', () => {
       store.prefs.phonetic = !store.prefs.phonetic;
@@ -2351,6 +2399,11 @@
         startTimer();
         renderAll();
       }
+      trackEvent('assist_used', {
+        tool: act,
+        dialect: currentPuzzle.dialect,
+        puzzle_number: currentPuzzle.number
+      });
     });
 
     async function copyTextToClipboard(text) {
@@ -2370,6 +2423,11 @@
 
     $('btnCopyShare').addEventListener('click', async () => {
       await copyTextToClipboard($('sharePreview').textContent);
+      trackEvent('share_clicked', {
+        method: 'copy',
+        dialect: currentPuzzle ? currentPuzzle.dialect : currentDialect,
+        puzzle_number: currentPuzzle ? currentPuzzle.number : null
+      });
       $('copyBtnLabel').textContent = L().copiedBtn;
       setTimeout(() => { $('copyBtnLabel').textContent = L().copyBtn; }, 2200);
     });
@@ -2379,12 +2437,22 @@
       if (navigator.share) {
         try {
           await navigator.share({ title: L().pageTitle, text });
+          trackEvent('share_clicked', {
+            method: 'native',
+            dialect: currentPuzzle ? currentPuzzle.dialect : currentDialect,
+            puzzle_number: currentPuzzle ? currentPuzzle.number : null
+          });
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
         }
       }
       await copyTextToClipboard(text);
+      trackEvent('share_clicked', {
+        method: 'copy_fallback',
+        dialect: currentPuzzle ? currentPuzzle.dialect : currentDialect,
+        puzzle_number: currentPuzzle ? currentPuzzle.number : null
+      });
       $('nativeShareLabel').textContent = L().copiedBtn;
       setTimeout(() => { $('nativeShareLabel').textContent = L().shareBtn; }, 2200);
     });
