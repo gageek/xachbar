@@ -48,6 +48,9 @@
       --error: #f56565;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after {
+      transition: none !important;
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -996,8 +999,13 @@
     const L = () => I18N[store.prefs.uiLang === 'en' ? 'en' : 'hy'];
 
     function applyTheme() {
-      const dark = store.prefs.theme === 'dark';
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      const next = store.prefs.theme === 'dark' ? 'dark' : 'light';
+      const root = document.documentElement;
+      if (root.getAttribute('data-theme') === next) return;
+      root.classList.add('theme-switching');
+      root.setAttribute('data-theme', next);
+      void root.offsetHeight;
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
     }
 
     function formatShortDate(iso) {
@@ -2241,16 +2249,16 @@
     $('menuThemeLight').addEventListener('click', () => {
       if (store.prefs.theme === 'light') return;
       store.prefs.theme = 'light';
-      saveStore();
       applyTheme();
       updateToolPills();
+      saveStore();
     });
     $('menuThemeDark').addEventListener('click', () => {
       if (store.prefs.theme === 'dark') return;
       store.prefs.theme = 'dark';
-      saveStore();
       applyTheme();
       updateToolPills();
+      saveStore();
     });
     $('menuPhoneticBtn').addEventListener('click', () => {
       store.prefs.phonetic = !store.prefs.phonetic;
