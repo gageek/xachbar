@@ -6,7 +6,7 @@
   <title>ԽԱՉԲԱՌ — Օրվա հայկական խաչբառ</title>
   <meta name="description" content="ԽԱՉԲԱՌ (khach.bar) — Ամեն օր մեկ արևելահայերեն և մեկ արեւմտահայերէն խաչբառ։" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121212'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='20' fill='%23ffffff'%3E%D4%BD%3C/text%3E%3C/svg%3E" />
-  <link rel="preload" href="./puzzles.json?v=365" as="fetch" crossorigin />
+  <link rel="preload" href="./puzzles.json?v=366" as="fetch" crossorigin />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root, :root[data-theme="light"] {
@@ -493,7 +493,7 @@
           </div>
           <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
             <div id="solvedStreakVal" class="text-lg font-bold font-mono tabular-nums">1</div>
-            <div id="lblSolvedStreak" class="text-xs text-[var(--muted-foreground)]">Շարք 🔥</div>
+            <div id="lblSolvedStreak" class="text-xs text-[var(--muted-foreground)]">Շարք</div>
           </div>
           <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
             <div id="solvedAccuracyVal" class="text-lg font-bold font-mono tabular-nums">100%</div>
@@ -514,10 +514,13 @@
 
         <div class="flex gap-2">
           <button id="btnCopyShare" type="button" class="badge-primary flex-1 py-2.5 px-4 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow transition active:scale-[0.98]">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span id="copyBtnLabel">Պատճենել արդյունքը</span>
           </button>
-          <button id="btnNativeShare" type="button" class="hidden py-2.5 px-4 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-bold">Կիսվել</button>
+          <button id="btnNativeShare" type="button" class="py-2.5 px-4 rounded-lg border border-[var(--border)] bg-[var(--secondary)] hover:opacity-90 text-[var(--secondary-foreground)] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            <span id="nativeShareLabel">Կիսվել</span>
+          </button>
         </div>
 
         <!-- Prompt to play the other dialect OR celebrate 2/2 completion -->
@@ -557,6 +560,9 @@
 
     const checkSvg = (size = 14, color = 'var(--success)') =>
       `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    const flameSvg = (size = 13, color = 'var(--gold)') =>
+      `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" stroke="${color}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
 
     const checkBadgeSvg = () =>
       `<span class="w-6 h-6 rounded-full inline-flex items-center justify-center badge-success">${checkSvg(14, '#ffffff')}</span>`;
@@ -614,7 +620,7 @@
         shareBtn: "Կիսվել",
         statsTitle: "Վիճակագրություն",
         stSolved: "Լուծված",
-        stStreak: "Շարք",
+        stStreak: `<span class="inline-flex items-center justify-center gap-1">Շարք ${flameSvg(12, 'var(--gold)')}</span>`,
         stMax: "Առավել.",
         stGold: `<span class="inline-flex items-center justify-center gap-1">Ոսկե ${starSvg(12, 'var(--gold)')}</span>`,
         stFastest: "Ամենաարագը",
@@ -638,7 +644,7 @@
           ? `${starSvg(14, 'var(--gold-fg)')}<span>Այսօրվա երկու խաչբառն էլ անսխալ լուծված են (2/2)</span>`
           : `${checkSvg(14, '#ffffff')}<span>Այսօրվա երկու խաչբառն էլ լուծված են (2/2)</span>`,
         lblSolvedTime: "Ժամանակ",
-        lblSolvedStreak: "Շարք 🔥",
+        lblSolvedStreak: `<span class="inline-flex items-center justify-center gap-1">Շարք ${flameSvg(12, 'var(--gold)')}</span>`,
         lblSolvedAcc: "Անսխալ",
         lblShareTitle: "Կիսվելու արդյունք",
         copyBtn: "Պատճենել արդյունքը",
@@ -706,7 +712,7 @@
         shareBtn: "Share Result",
         statsTitle: "Your Statistics",
         stSolved: "Solved",
-        stStreak: "Streak",
+        stStreak: `<span class="inline-flex items-center justify-center gap-1">Streak ${flameSvg(12, 'var(--gold)')}</span>`,
         stMax: "Max",
         stGold: `<span class="inline-flex items-center justify-center gap-1">Gold ${starSvg(12, 'var(--gold)')}</span>`,
         stFastest: "Fastest Solve",
@@ -730,7 +736,7 @@
           ? `${starSvg(14, 'var(--gold-fg)')}<span>Both daily puzzles solved cleanly today! (2/2)</span>`
           : `${checkSvg(14, '#ffffff')}<span>Both daily puzzles solved today! (2/2)</span>`,
         lblSolvedTime: "Solve Time",
-        lblSolvedStreak: "Streak 🔥",
+        lblSolvedStreak: `<span class="inline-flex items-center justify-center gap-1">Streak ${flameSvg(12, 'var(--gold)')}</span>`,
         lblSolvedAcc: "Clean Cells",
         lblShareTitle: "Shareable Result",
         copyBtn: "Copy Result",
@@ -1137,11 +1143,11 @@
       $('statsTitle').textContent = t.statsTitle;
 
       $('lblSolvedTime').textContent = t.lblSolvedTime;
-      $('lblSolvedStreak').textContent = t.lblSolvedStreak;
+      $('lblSolvedStreak').innerHTML = t.lblSolvedStreak;
       $('lblSolvedAcc').textContent = t.lblSolvedAcc;
       $('lblShareTitle').textContent = t.lblShareTitle;
       $('copyBtnLabel').textContent = t.copyBtn;
-      $('btnNativeShare').textContent = t.shareBtn;
+      $('nativeShareLabel').textContent = t.shareBtn;
       $('lblNextIn').textContent = t.lblNextIn;
       $('lblReviewSummary').textContent = t.lblReviewSummary;
       $('statusBannerAction').textContent = bannerKind === 'error' ? t.retryBtn : t.shareBtn;
@@ -1854,9 +1860,18 @@
       ].join('\n');
     }
 
+    function getSolvedModalTarget() {
+      const { ePuz, wPuz, ePr, wPr, eDone, wDone } = getTodayCompletion();
+      if (prog && prog.solved) return { puz: currentPuzzle, pr: prog };
+      if (eDone) return { puz: ePuz, pr: ePr };
+      if (wDone) return { puz: wPuz, pr: wPr };
+      return { puz: currentPuzzle, pr: prog };
+    }
+
     function updateShareModeUI() {
       const t = L();
       const { ePuz, wPuz, ePr, wPr, count } = getTodayCompletion();
+      const target = getSolvedModalTarget();
       const toggle = $('shareModeToggle');
       $('btnShareBoth').textContent = t.shareBothTab;
       $('btnShareSingle').textContent = t.shareSingleTab;
@@ -1868,28 +1883,29 @@
         $('btnShareSingle').className = `py-1.5 px-2 rounded-md transition ${!isBoth ? 'dialect-tab-active' : 'dialect-tab-idle'}`;
         $('sharePreview').textContent = isBoth
           ? buildBothShareText(ePuz, ePr, wPuz, wPr)
-          : buildShareText(currentPuzzle, prog).text;
+          : buildShareText(target.puz, target.pr).text;
       } else {
         toggle.classList.add('hidden');
-        $('sharePreview').textContent = buildShareText(currentPuzzle, prog).text;
+        $('sharePreview').textContent = buildShareText(target.puz, target.pr).text;
       }
     }
 
     function populateSolvedModal() {
       const t = L();
-      const { accuracy } = buildShareText(currentPuzzle, prog);
+      const { puz: targetPuz, pr: targetPr } = getSolvedModalTarget();
+      const { accuracy } = buildShareText(targetPuz, targetPr);
       const stats = computeStats();
       const { count, bothGold } = getTodayCompletion();
 
-      $('solvedStarIcon').innerHTML = prog.goldStar ? starSvg(24, 'var(--gold)') : checkBadgeSvg();
-      $('solvedHeading').textContent = prog.goldStar ? t.solvedGoldHeading : t.solvedDoneHeading;
-      $('solvedSubheading').textContent = `${t.dailyLabel(currentPuzzle.number, currentPuzzle.dialect)} · ${getPuzzleTitle(currentPuzzle)} (${formatShortDate(currentPuzzle.date)})`;
-      $('solvedTimeVal').textContent = formatTime(prog.seconds);
+      $('solvedStarIcon').innerHTML = targetPr.goldStar ? starSvg(24, 'var(--gold)') : checkBadgeSvg();
+      $('solvedHeading').textContent = targetPr.goldStar ? t.solvedGoldHeading : t.solvedDoneHeading;
+      $('solvedSubheading').textContent = `${t.dailyLabel(targetPuz.number, targetPuz.dialect)} · ${getPuzzleTitle(targetPuz)} (${formatShortDate(targetPuz.date)})`;
+      $('solvedTimeVal').textContent = formatTime(targetPr.seconds);
       $('solvedStreakVal').textContent = `${stats.currentStreak}`;
       $('solvedAccuracyVal').textContent = `${accuracy}%`;
       updateShareModeUI();
       $('copyBtnLabel').textContent = t.copyBtn;
-      $('btnNativeShare').classList.toggle('hidden', !navigator.share);
+      $('nativeShareLabel').textContent = t.shareBtn;
 
       // Show 1-tap button to play the other dialect, or celebrate 2/2!
       const otherBtn = $('btnPlayOtherDialect');
@@ -1901,12 +1917,12 @@
       } else {
         bothBox.classList.add('hidden');
         otherBtn.classList.remove('hidden');
-        otherBtn.textContent = currentDialect === 'eastern' ? t.playOtherWest : t.playOtherEast;
+        otherBtn.textContent = targetPuz.dialect === 'eastern' ? t.playOtherWest : t.playOtherEast;
       }
 
       const rev = $('solvedWordsReview');
       rev.innerHTML = '';
-      for (const e of [...currentPuzzle.across, ...currentPuzzle.down]) {
+      for (const e of [...targetPuz.across, ...targetPuz.down]) {
         const row = document.createElement('div');
         row.className = 'py-1 border-b border-[var(--card-border)] last:border-b-0';
         row.innerHTML = `
@@ -1986,7 +2002,7 @@
           <span class="text-[var(--muted-foreground)]">${t.lblNextIn} <strong id="statsCountdown" class="font-mono text-[var(--foreground)]">--:--:--</strong></span>
         </div>
 
-        ${(count === 2 || prog.solved) ? `
+        ${(count >= 1) ? `
           <button id="btnStatsShareCurrent" type="button" class="badge-primary w-full py-2.5 rounded-lg text-xs font-bold">${count === 2 ? t.stShareBoth : t.stShareCur}</button>
         ` : ''}
       `;
@@ -2112,13 +2128,14 @@
       if (!currentPuzzle) return;
       const { count } = getTodayCompletion();
       if (count === 2) openSolvedModal('both');
-      else if (prog && prog.solved) openSolvedModal('single');
+      else if (count >= 1) openSolvedModal('single');
     });
     $('btnShareBoth').addEventListener('click', () => { shareMode = 'both'; updateShareModeUI(); });
     $('btnShareSingle').addEventListener('click', () => { shareMode = 'single'; updateShareModeUI(); });
     $('btnPlayOtherDialect').addEventListener('click', () => {
       closeModal('solvedModal');
-      switchDialect(currentDialect === 'eastern' ? 'western' : 'eastern');
+      const { puz } = getSolvedModalTarget();
+      switchDialect(puz.dialect === 'eastern' ? 'western' : 'eastern');
     });
 
     function closeDropdowns() {
@@ -2255,8 +2272,7 @@
       }
     });
 
-    $('btnCopyShare').addEventListener('click', async () => {
-      const text = $('sharePreview').textContent;
+    async function copyTextToClipboard(text) {
       try {
         await navigator.clipboard.writeText(text);
       } catch {
@@ -2269,15 +2285,27 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
+    }
+
+    $('btnCopyShare').addEventListener('click', async () => {
+      await copyTextToClipboard($('sharePreview').textContent);
       $('copyBtnLabel').textContent = L().copiedBtn;
       setTimeout(() => { $('copyBtnLabel').textContent = L().copyBtn; }, 2200);
     });
 
     $('btnNativeShare').addEventListener('click', async () => {
-      if (!navigator.share) return;
-      try {
-        await navigator.share({ title: L().pageTitle, text: $('sharePreview').textContent });
-      } catch {}
+      const text = $('sharePreview').textContent;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: L().pageTitle, text });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      await copyTextToClipboard(text);
+      $('nativeShareLabel').textContent = L().copiedBtn;
+      setTimeout(() => { $('nativeShareLabel').textContent = L().shareBtn; }, 2200);
     });
 
     let resizeRaf = null;
@@ -2295,7 +2323,7 @@
     async function boot() {
       try {
         hideBanner();
-        const res = await fetch('./puzzles.json?v=365');
+        const res = await fetch('./puzzles.json?v=366');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!data || !data.eastern || !data.western) throw new Error('Invalid puzzle data');
