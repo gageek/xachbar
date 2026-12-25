@@ -1918,6 +1918,10 @@
         otherBtn.textContent = targetPuz.dialect === 'eastern' ? t.playOtherWest : t.playOtherEast;
       }
 
+      const NAYIRI_ICON = `<img src="data:image/png;base64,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" alt="" width="16" height="16" class="w-4 h-4 rounded-full shrink-0" />`;
+      const WIKI_ICON = `<span class="w-4 h-4 rounded-full bg-[var(--secondary)] text-[var(--foreground)] inline-flex items-center justify-center font-editorial font-bold text-[10px] leading-none shrink-0" aria-hidden="true">W</span>`;
+      const WIKT_ICON = `<span class="w-4 h-4 rounded-full bg-[var(--secondary)] text-[var(--foreground)] inline-flex items-center justify-center shrink-0" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>`;
+
       function getWordSourceLink(entry, dialect) {
         const isEn = store.prefs.uiLang === 'en';
         const src = entry.source;
@@ -1925,17 +1929,20 @@
           const [, hyTitle, enTitle, hywTitle] = src;
           if (isEn) {
             return {
+              icon: WIKI_ICON,
               label: 'Wikipedia',
               url: `https://en.wikipedia.org/wiki/${encodeURIComponent(enTitle.replace(/ /g, '_'))}`
             };
           }
           if (dialect === 'western' && hywTitle) {
             return {
+              icon: WIKI_ICON,
               label: 'Ուիքիփետիա',
               url: `https://hyw.wikipedia.org/wiki/${encodeURIComponent(hywTitle.replace(/ /g, '_'))}`
             };
           }
           return {
+            icon: WIKI_ICON,
             label: 'Վիքիպեդիա',
             url: `https://hy.wikipedia.org/wiki/${encodeURIComponent((hyTitle || enTitle).replace(/ /g, '_'))}`
           };
@@ -1944,11 +1951,13 @@
           const [, hyTitle, enTitle] = src;
           if (isEn || !hyTitle) {
             return {
+              icon: WIKT_ICON,
               label: isEn ? 'Wiktionary' : 'Վիքիբառարան',
               url: `https://en.wiktionary.org/wiki/${encodeURIComponent(enTitle || hyTitle)}#Armenian`
             };
           }
           return {
+            icon: WIKT_ICON,
             label: 'Վիքիբառարան',
             url: `https://hy.wiktionary.org/wiki/${encodeURIComponent(hyTitle)}`
           };
@@ -1958,6 +1967,7 @@
         const langParam = isEn ? 'en' : (dialect === 'western' ? 'hy_LB' : 'hy_AM');
         const dtParam = isEn ? 'HY_EN' : 'HY_HY';
         return {
+          icon: NAYIRI_ICON,
           label: isEn ? 'Nayiri' : 'Նայիրի',
           url: `http://www.nayiri.com/search?l=${langParam}&dt=${dtParam}&query=${encodeURIComponent(q)}`
         };
@@ -1968,11 +1978,11 @@
       for (const e of [...targetPuz.across, ...targetPuz.down]) {
         const srcLink = getWordSourceLink(e, targetPuz.dialect);
         const row = document.createElement('div');
-        row.className = 'py-1.5 border-b border-[var(--card-border)] last:border-b-0';
+        row.className = 'py-2 border-b border-[var(--card-border)] last:border-b-0';
         row.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <span><strong class="font-mono text-[var(--primary)]">${dirBadge(e)}</strong> <strong>${escapeHtml(e.word)}</strong> <span class="text-[var(--muted-foreground)]">(${escapeHtml(e.translit)})</span></span>
-            <a href="${srcLink.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-0.5 text-xs font-medium text-[var(--primary)] hover:underline">${escapeHtml(srcLink.label)}<span aria-hidden="true">↗</span></a>
+            <a href="${srcLink.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1 h-6 pl-1 pr-2 rounded-full border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] hover:text-[var(--primary)] text-[11px] font-semibold text-[var(--foreground)] leading-none transition">${srcLink.icon}<span>${escapeHtml(srcLink.label)}</span><span class="text-[var(--muted-foreground)]" aria-hidden="true">↗</span></a>
           </div>
           <div class="text-[var(--foreground)] mt-0.5">${escapeHtml(getClueText(e))}</div>
         `;
