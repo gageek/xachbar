@@ -53,6 +53,12 @@
       --gold-fg: #ffffff;
       --success: #2f855a;
       --error: #c53030;
+      --tangerine-bg: #fff7ed;
+      --tangerine-border: #fb923c;
+      --tangerine-fg: #7c2d12;
+      --tangerine-sub: #c2410c;
+      --tangerine-badge-bg: #f97316;
+      --tangerine-badge-fg: #ffffff;
     }
     :root[data-theme="dark"] {
       --background: #121213;
@@ -72,6 +78,12 @@
       --gold-fg: #ffffff;
       --success: #48bb78;
       --error: #f56565;
+      --tangerine-bg: #431407;
+      --tangerine-border: #f97316;
+      --tangerine-fg: #ffedd5;
+      --tangerine-sub: #fdba74;
+      --tangerine-badge-bg: #fb923c;
+      --tangerine-badge-fg: #121213;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after {
@@ -88,8 +100,23 @@
     }
     #cluesSheetModal.hidden, #statsModal.hidden, #solvedModal.hidden, #helpModal.hidden,
     #pauseOverlay.hidden, #shareModeToggle.hidden, #bothSolvedCallout.hidden,
-    #toolsDropdown.hidden, #menuDropdown.hidden, #statusBanner.hidden,
+    #toolsDropdown.hidden, #menuDropdown.hidden, #statusBanner.hidden, #almostCard.hidden,
     #statusBannerAction.hidden, #btnNativeShare.hidden, #btnPlayOtherDialect.hidden { display: none !important; }
+    @keyframes almostPop {
+      0% { opacity: 0; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .almost-card-inner {
+      background: var(--tangerine-bg, #fff7ed);
+      border-color: var(--tangerine-border, #fb923c);
+      animation: almostPop 180ms ease-out;
+    }
+    .almost-card-badge {
+      background: var(--tangerine-badge-bg, #f97316);
+      color: var(--tangerine-badge-fg, #ffffff);
+    }
+    .almost-card-title { color: var(--tangerine-fg, #7c2d12); }
+    .almost-card-sub { color: var(--tangerine-sub, #c2410c); }
     #crosswordGrid {
       display: grid;
       gap: 1px;
@@ -436,6 +463,22 @@
           </div>
         </div>
 
+        <!-- Friendly "Almost There" Card (Option D — Warm Tangerine, right above clue bar / keyboard) -->
+        <div id="almostCard" class="hidden shrink-0 w-full px-2 pb-2 sm:px-0 lg:pt-3 lg:pb-0" role="status" aria-live="polite">
+          <div class="almost-card-inner rounded-xl border px-3 py-2.5 shadow-sm flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="almost-card-badge w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </div>
+              <div class="leading-tight min-w-0">
+                <div id="almostCardTitle" class="almost-card-title text-xs font-bold">Գրեթե պատրաստ է</div>
+                <div id="almostCardBody" class="almost-card-sub text-[11px] font-medium mt-0.5">Առնվազն մեկ տառ վերանայման կարիք ունի։</div>
+              </div>
+            </div>
+            <button id="almostCardClose" type="button" class="almost-card-sub w-7 h-7 rounded-md inline-flex items-center justify-center shrink-0 hover:opacity-75 text-xs leading-none" aria-label="Dismiss">✕</button>
+          </div>
+        </div>
+
         <!-- Mobile/Tablet Pinned Active Clue Bar -->
         <div id="mobileClueBar" class="lg:hidden shrink-0 w-full bg-[var(--card)] border-t border-b sm:border sm:rounded-lg border-[var(--border)] flex items-stretch min-h-[50px]">
           <button id="mobPrevClue" type="button" class="w-9 shrink-0 flex items-center justify-center text-[var(--muted-foreground)] active:bg-[var(--secondary)]" aria-label="Previous clue">
@@ -647,7 +690,8 @@
         pauseTitle: "Խաղը դադարեցված է",
         pauseDesc: "Ժամանակաչափը կանգնեցված է։ Պատրա՞ստ եք շարունակել։",
         resume: "Շարունակել",
-        almostThere: "Գրեթե պատրաստ է։ Բոլոր վանդակները լրացված են, բայց առնվազն մեկ տառ սխալ է։",
+        almostTitle: "Գրեթե պատրաստ է",
+        almostBody: "Առնվազն մեկ տառ վերանայման կարիք ունի։",
         solvedCleanBanner: (t) => `${starSvg(14, 'var(--gold)')}<span>Անսխալ լուծում՝ ${t}</span>`,
         solvedBanner: (t) => `${checkSvg(14, 'var(--success)')}<span>Խաչբառը լուծված է՝ ${t}</span>`,
         shareBtn: "Կիսվել",
@@ -739,7 +783,8 @@
         pauseTitle: "Game Paused",
         pauseDesc: "Your timer is paused. Ready to jump back in?",
         resume: "Resume",
-        almostThere: "Almost there! Every square is filled, but at least one letter isn't quite right.",
+        almostTitle: "Almost there",
+        almostBody: "At least one letter needs another look.",
         solvedCleanBanner: (t) => `${starSvg(14, 'var(--gold)')}<span>Solved cleanly in ${t}!</span>`,
         solvedBanner: (t) => `${checkSvg(14, 'var(--success)')}<span>Puzzle solved in ${t}!</span>`,
         shareBtn: "Share Result",
@@ -1192,10 +1237,10 @@
 
       $('helpTitle').textContent = t.helpTitle;
       $('helpBody').innerHTML = t.helpHtml;
+      $('almostCardTitle').textContent = t.almostTitle;
+      $('almostCardBody').textContent = t.almostBody;
 
-      if (bannerKind === 'almost') {
-        $('statusBannerText').textContent = t.almostThere;
-      } else if (bannerKind === 'error') {
+      if (bannerKind === 'error') {
         $('statusBannerText').textContent = t.loadError;
       } else if (bannerKind === 'solved' && prog) {
         $('statusBannerText').innerHTML = prog.goldStar
@@ -1594,6 +1639,7 @@
         prog.cells[selR][selC] = '';
         prog.pencil[selR][selC] = false;
         prog.checkedWrong[selR][selC] = false;
+        if (bannerKind === 'almost') hideBanner();
         saveStore();
         renderAll();
         return;
@@ -1609,6 +1655,7 @@
           prog.cells[pr][pc] = '';
           prog.pencil[pr][pc] = false;
           prog.checkedWrong[pr][pc] = false;
+          if (bannerKind === 'almost') hideBanner();
         }
         saveStore();
         renderAll();
@@ -1812,6 +1859,7 @@
         renderDialectBar();
         renderHeader();
         renderGrid(true);
+        hideAlmostCard();
         bannerKind = 'solved';
         showBanner(
           prog.goldStar ? t.solvedCleanBanner(formatTime(prog.seconds)) : t.solvedBanner(formatTime(prog.seconds)),
@@ -1822,11 +1870,23 @@
         setTimeout(() => openSolvedModal(), 480);
       } else {
         bannerKind = 'almost';
-        showBanner(t.almostThere, false);
+        $('statusBanner').classList.add('hidden');
+        showAlmostCard();
       }
     }
 
+    function showAlmostCard() {
+      const t = L();
+      $('almostCardTitle').textContent = t.almostTitle;
+      $('almostCardBody').textContent = t.almostBody;
+      $('almostCard').classList.remove('hidden');
+    }
+    function hideAlmostCard() {
+      $('almostCard').classList.add('hidden');
+    }
+
     function showBanner(text, showActionBtn, actionLabel, isHtml = false) {
+      hideAlmostCard();
       if (isHtml) $('statusBannerText').innerHTML = text;
       else $('statusBannerText').textContent = text;
       $('statusBannerAction').textContent = actionLabel || L().shareBtn;
@@ -1836,6 +1896,7 @@
     function hideBanner() {
       bannerKind = null;
       $('statusBanner').classList.add('hidden');
+      hideAlmostCard();
     }
 
     // =========================================================================
@@ -2283,6 +2344,7 @@
       if (currentPuzzle) openSolvedModal();
     });
     $('statusBannerClose').addEventListener('click', hideBanner);
+    $('almostCardClose').addEventListener('click', hideBanner);
 
     $('btnPause').addEventListener('click', () => {
       if (!prog || prog.solved) return;
