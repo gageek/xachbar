@@ -103,6 +103,7 @@
     #cluesSheetModal.hidden, #statsModal.hidden, #solvedModal.hidden, #helpModal.hidden,
     #pauseOverlay.hidden, #shareModeToggle.hidden, #bothSolvedCallout.hidden,
     #toolsDropdown.hidden, #menuDropdown.hidden, #statusBanner.hidden, #almostCard.hidden,
+    #solvedReviewPanel.hidden, #keyboardWrap.hidden, #mobileClueBar.hidden,
     #statusBannerAction.hidden, #btnNativeShare.hidden, #btnPlayOtherDialect.hidden { display: none !important; }
     @keyframes almostPop {
       0% { opacity: 0; transform: translateY(-4px); }
@@ -507,6 +508,20 @@
             <button id="btnTogglePhoneticBar" type="button" class="underline hover:text-[var(--foreground)]"></button>
           </div>
           <div id="armenianKeyboard" class="grid grid-cols-10 gap-[3px] sm:gap-1.5 w-full"></div>
+        </div>
+
+        <!-- Post-Solve Inline "Դիտել բառերը" (Option A — replaces dead keyboard when solved) -->
+        <div id="solvedReviewPanel" class="hidden shrink-0 w-full px-2 pt-2 pb-2 sm:px-0 lg:pt-3 lg:pb-0">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-sm">
+            <div class="px-3.5 py-2.5 border-b border-[var(--border)] bg-[var(--background)] flex items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-2 text-xs font-bold leading-none">
+                <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span id="pageReviewTitle">Դիտել բառերը</span>
+              </div>
+              <span id="pageReviewCount" class="text-xs font-mono font-semibold text-[var(--muted-foreground)] tabular-nums"></span>
+            </div>
+            <div id="pageWordsReview" class="px-3.5 py-1 text-xs divide-y divide-[var(--card-border)]"></div>
+          </div>
         </div>
       </section>
 
@@ -1235,6 +1250,7 @@
       $('nativeShareLabel').textContent = t.shareBtn;
       $('lblNextIn').textContent = t.lblNextIn;
       $('lblReviewSummary').textContent = t.lblReviewSummary;
+      $('pageReviewTitle').textContent = t.lblReviewSummary;
       $('statusBannerAction').textContent = bannerKind === 'error' ? t.retryBtn : t.shareBtn;
 
       $('helpTitle').textContent = t.helpTitle;
@@ -1315,6 +1331,7 @@
       renderClueBanners();
       renderDesktopClueLists();
       renderKeyboard();
+      renderSolvedReviewPanel();
       updateToolPills();
       if (!$('statsModal').classList.contains('hidden')) renderStatsBody();
       if (!$('solvedModal').classList.contains('hidden')) populateSolvedModal();
@@ -1861,6 +1878,7 @@
         renderDialectBar();
         renderHeader();
         renderGrid(true);
+        renderSolvedReviewPanel();
         hideAlmostCard();
         bannerKind = 'solved';
         showBanner(
@@ -2046,73 +2064,80 @@
         otherBtn.textContent = targetPuz.dialect === 'eastern' ? t.playOtherWest : t.playOtherEast;
       }
 
-      const NAYIRI_ICON = `<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAElUlEQVR4nO2bX2wURRzHv9Mrt70ecOBZzkJTqxIgNiHxwaRQXlTUmNJE00KtL2I1UoHYohiqtFg50jb+FxMLbbFKk54UeTBKMKnxBTWpDyohQTA1Aq1UiyY9rLWH3v18OK9W6czs3u3sXq/7ebud38z85ju/mZ2ZnQMcHOY0LJXMn+xuuu/m+d4aj8tViYkJqf0wWM3tzXu6U6nTbAwLMNja2p178rPNuDoGxgxm37gZ+Y8/lpLoZpOt1/Dj5xrXr/76q3726fH4A6ONT1N0CTByuIfo8AHjPT4LyJIZjLx3hKjnYEY2HtAhAHW9mdpMmeYIh8Clu0spkxsPCCJg5P1jxDK67+PwI6CrS3chRAD8BWBZ4hEVHh1t012oRXAFoOgVSCPg3geQv/PpWR0m3C6TNv6u8lnfeIAjwPetbb2yjPkNu2Z94wGOALn+66utdsQuZhRANFm5PDEsWPU7Io13kjq3rIMbxiPrS2n6ep9lEzwFEeQEIv/JlfVneeW8tpZjSr1UCF+AbdsJ330DMCAncBWegkmwbE6nEwBkA+wGQZEuACvB4K11B184mJrb5sEV4PM9zRtXnDnR5y2ahMsTM7fWhQ9De2ZnWkyiQiciTU8R0K+mYlax1b23uV1J4QYQLt204KsMuFFJxUTjbykp2CDS3aAW/IiBchRUfVZBmcaRCgAA7lNLi8yvOmp+kUmgSwD24QcXtOBpBtzzz4yfOegSIIEWfIVp+04zLN0O4DpFLlmL7kPR6WhPbJl6e/xVt2NdNM9fCX9eHSKT/xr9ehLAuZQdVI2yd3Hkjf2EXzoFFgXQgidsXwsYGgKZSFJDIB05dChMRy7zZ+hFYOhr8F0TcRkjQPzLHH9EjXGez/kh4AhgtwN24whgtwN24whgtwN24whgtwN2M+cFULYUbvcBA75buOnpcq6ibi+gARegcZMXpokEtg2BmMl3TyhJPZUJkItcYfpvJkfAmOSeJu9cW5kAAW9AbGDyWdBlSXoe57kyAYaHf9wtSjf7/tGQJN1yAbZtrW2RRfm+UItp40B2UznAGQNKJ0Fi4vYdxylT6uk7GpYKeWVsfNdMz5UKsAG3CdMZgDWhqpSjoHNQnE4EPN+87EWeD0pZ21tFslqIgFJWiJerXzLkT2PT+UcGvIvflmXyAwjNcCAKWHAoWsiycBHi+wWMAV/gItb2bqLVzI+VWIXlC5ajfEPZlNPtBzpaAoElz/780x04E45/cvkS+nqwOBrh/kfBkg8Ta3o3kSmXrcmF+UP7AZqnPwuAfk7vAxatBKvYOnMKYlFE3bIX3jSIUDIR3iIysUSA+uonWTF8ppQVc5/XbVvMGIJ7CztENpbtBTqrO9gKEi+P9RDVftBl5wPhNUHoJ7B0M/TOQ92sAiVJb1wAIOaWC7AMwNGGRbomHdu+ztaHdtAAXUrqr0feodfBYtdGExFQsRiorZX3fALbP0/XhB6lb2nckBCe0Xq4/rh16jeBUOZhqK/T3/AEtguQ4N1QD53DWQzSIIYZgf63XSIQQHGHl4TvR1G4DCU3AQ9WGW+0g4ODQ4K/AcOVIjQxGY8AAAAAAElFTkSuQmCC" alt="" width="14" height="14" class="w-3.5 h-3.5 ml-1 mr-0.5 shrink-0" />`;
-      const WIKI_ICON = `<span class="w-4 h-4 rounded-full bg-[var(--secondary)] text-[var(--foreground)] inline-flex items-center justify-center font-editorial font-bold text-[10px] leading-none shrink-0" aria-hidden="true">W</span>`;
-      const WIKT_ICON = `<span class="w-4 h-4 rounded-full bg-[var(--secondary)] text-[var(--foreground)] inline-flex items-center justify-center shrink-0" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>`;
+      renderWordsReviewInto($('solvedWordsReview'), targetPuz, false);
+    }
 
-      function getWordSourceLink(entry, dialect) {
-        const isEn = store.prefs.uiLang === 'en';
-        const src = entry.source;
-        if (src && src[0] === 'wp') {
-          const [, hyTitle, enTitle, hywTitle] = src;
-          if (isEn) {
-            return {
-              icon: WIKI_ICON,
-              label: 'Wikipedia',
-              url: `https://en.wikipedia.org/wiki/${encodeURIComponent(enTitle.replace(/ /g, '_'))}`
-            };
-          }
-          if (dialect === 'western' && hywTitle) {
-            return {
-              icon: WIKI_ICON,
-              label: 'Ուիքիփետիա',
-              url: `https://hyw.wikipedia.org/wiki/${encodeURIComponent(hywTitle.replace(/ /g, '_'))}`
-            };
-          }
+    const NAYIRI_ICON = `<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAElUlEQVR4nO2bX2wURRzHv9Mrt70ecOBZzkJTqxIgNiHxwaRQXlTUmNJE00KtL2I1UoHYohiqtFg50jb+FxMLbbFKk54UeTBKMKnxBTWpDyohQTA1Aq1UiyY9rLWH3v18OK9W6czs3u3sXq/7ebud38z85ju/mZ2ZnQMcHOY0LJXMn+xuuu/m+d4aj8tViYkJqf0wWM3tzXu6U6nTbAwLMNja2p178rPNuDoGxgxm37gZ+Y8/lpLoZpOt1/Dj5xrXr/76q3726fH4A6ONT1N0CTByuIfo8AHjPT4LyJIZjLx3hKjnYEY2HtAhAHW9mdpMmeYIh8Clu0spkxsPCCJg5P1jxDK67+PwI6CrS3chRAD8BWBZ4hEVHh1t012oRXAFoOgVSCPg3geQv/PpWR0m3C6TNv6u8lnfeIAjwPetbb2yjPkNu2Z94wGOALn+66utdsQuZhRANFm5PDEsWPU7Io13kjq3rIMbxiPrS2n6ep9lEzwFEeQEIv/JlfVneeW8tpZjSr1UCF+AbdsJ330DMCAncBWegkmwbE6nEwBkA+wGQZEuACvB4K11B184mJrb5sEV4PM9zRtXnDnR5y2ahMsTM7fWhQ9De2ZnWkyiQiciTU8R0K+mYlax1b23uV1J4QYQLt204KsMuFFJxUTjbykp2CDS3aAW/IiBchRUfVZBmcaRCgAA7lNLi8yvOmp+kUmgSwD24QcXtOBpBtzzz4yfOegSIIEWfIVp+04zLN0O4DpFLlmL7kPR6WhPbJl6e/xVt2NdNM9fCX9eHSKT/xr9ehLAuZQdVI2yd3Hkjf2EXzoFFgXQgidsXwsYGgKZSFJDIB05dChMRy7zZ+hFYOhr8F0TcRkjQPzLHH9EjXGez/kh4AhgtwN24whgtwN24whgtwN24whgtwN2M+cFULYUbvcBA75buOnpcq6ibi+gARegcZMXpokEtg2BmMl3TyhJPZUJkItcYfpvJkfAmOSeJu9cW5kAAW9AbGDyWdBlSXoe57kyAYaHf9wtSjf7/tGQJN1yAbZtrW2RRfm+UItp40B2UznAGQNKJ0Fi4vYdxylT6uk7GpYKeWVsfNdMz5UKsAG3CdMZgDWhqpSjoHNQnE4EPN+87EWeD0pZ21tFslqIgFJWiJerXzLkT2PT+UcGvIvflmXyAwjNcCAKWHAoWsiycBHi+wWMAV/gItb2bqLVzI+VWIXlC5ajfEPZlNPtBzpaAoElz/780x04E45/cvkS+nqwOBrh/kfBkg8Ta3o3kSmXrcmF+UP7AZqnPwuAfk7vAxatBKvYOnMKYlFE3bIX3jSIUDIR3iIysUSA+uonWTF8ppQVc5/XbVvMGIJ7CztENpbtBTqrO9gKEi+P9RDVftBl5wPhNUHoJ7B0M/TOQ92sAiVJb1wAIOaWC7AMwNGGRbomHdu+ztaHdtAAXUrqr0feodfBYtdGExFQsRiorZX3fALbP0/XhB6lb2nckBCe0Xq4/rh16jeBUOZhqK/T3/AEtguQ4N1QD53DWQzSIIYZgf63XSIQQHGHl4TvR1G4DCU3AQ9WGW+0g4ODQ4K/AcOVIjQxGY8AAAAAAElFTkSuQmCC" alt="" width="14" height="14" class="w-3.5 h-3.5 ml-1 mr-0.5 shrink-0" />`;
+    const WIKI_ICON = `<span class="w-4 h-4 rounded-full bg-[var(--secondary)] text-[var(--foreground)] inline-flex items-center justify-center font-editorial font-bold text-[10px] leading-none shrink-0" aria-hidden="true">W</span>`;
+    const WIKT_ICON = `<span class="w-4 h-4 rounded-full bg-[var(--secondary)] text-[var(--foreground)] inline-flex items-center justify-center shrink-0" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>`;
+
+    function getWordSourceLink(entry, dialect) {
+      const isEn = store.prefs.uiLang === 'en';
+      const src = entry.source;
+      if (src && src[0] === 'wp') {
+        const [, hyTitle, enTitle, hywTitle] = src;
+        if (isEn) {
           return {
             icon: WIKI_ICON,
-            label: 'Վիքիպեդիա',
-            url: `https://hy.wikipedia.org/wiki/${encodeURIComponent((hyTitle || enTitle).replace(/ /g, '_'))}`
+            label: 'Wikipedia',
+            url: `https://en.wikipedia.org/wiki/${encodeURIComponent(enTitle.replace(/ /g, '_'))}`
           };
         }
-        if (src && src[0] === 'wk') {
-          const [, hyTitle, enTitle] = src;
-          if (isEn && enTitle) {
-            return {
-              icon: WIKT_ICON,
-              label: 'Wiktionary',
-              url: `https://en.wiktionary.org/wiki/${encodeURIComponent(enTitle)}#Armenian`
-            };
-          }
-          if (hyTitle) {
-            return {
-              icon: WIKT_ICON,
-              label: isEn ? 'Wiktionary' : 'Վիքիբառարան',
-              url: `https://hy.wiktionary.org/wiki/${encodeURIComponent(hyTitle)}`
-            };
-          }
+        if (dialect === 'western' && hywTitle) {
+          return {
+            icon: WIKI_ICON,
+            label: 'Ուիքիփետիա',
+            url: `https://hyw.wikipedia.org/wiki/${encodeURIComponent(hywTitle.replace(/ /g, '_'))}`
+          };
+        }
+        return {
+          icon: WIKI_ICON,
+          label: 'Վիքիպեդիա',
+          url: `https://hy.wikipedia.org/wiki/${encodeURIComponent((hyTitle || enTitle).replace(/ /g, '_'))}`
+        };
+      }
+      if (src && src[0] === 'wk') {
+        const [, hyTitle, enTitle] = src;
+        if (isEn && enTitle) {
           return {
             icon: WIKT_ICON,
-            label: isEn ? 'Wiktionary' : 'Վիքիբառարան',
+            label: 'Wiktionary',
             url: `https://en.wiktionary.org/wiki/${encodeURIComponent(enTitle)}#Armenian`
           };
         }
-        const q = entry.word.toLowerCase();
-        const langParam = isEn ? 'en' : 'hy_LB';
-        const dtParam = isEn ? 'HY_EN' : 'HY_HY';
+        if (hyTitle) {
+          return {
+            icon: WIKT_ICON,
+            label: isEn ? 'Wiktionary' : 'Վիքիբառարան',
+            url: `https://hy.wiktionary.org/wiki/${encodeURIComponent(hyTitle)}`
+          };
+        }
         return {
-          icon: NAYIRI_ICON,
-          label: isEn ? 'Nayiri' : 'Նայիրի',
-          url: `http://www.nayiri.com/search?l=${langParam}&dt=${dtParam}&query=${encodeURIComponent(q)}`
+          icon: WIKT_ICON,
+          label: isEn ? 'Wiktionary' : 'Վիքիբառարան',
+          url: `https://en.wiktionary.org/wiki/${encodeURIComponent(enTitle)}#Armenian`
         };
       }
+      const q = entry.word.toLowerCase();
+      const langParam = isEn ? 'en' : 'hy_LB';
+      const dtParam = isEn ? 'HY_EN' : 'HY_HY';
+      return {
+        icon: NAYIRI_ICON,
+        label: isEn ? 'Nayiri' : 'Նայիրի',
+        url: `http://www.nayiri.com/search?l=${langParam}&dt=${dtParam}&query=${encodeURIComponent(q)}`
+      };
+    }
 
-      const rev = $('solvedWordsReview');
-      rev.innerHTML = '';
+    function renderWordsReviewInto(container, targetPuz, interactive = false) {
+      container.innerHTML = '';
+      const activeEntry = interactive ? getActiveEntry() : null;
       for (const e of [...targetPuz.across, ...targetPuz.down]) {
         const srcLink = getWordSourceLink(e, targetPuz.dialect);
+        const isActive = interactive && activeEntry && activeEntry.dir === e.dir && activeEntry.number === e.number;
         const row = document.createElement('div');
-        row.className = 'py-2 border-b border-[var(--card-border)] last:border-b-0';
+        row.className = interactive
+          ? `py-2.5 -mx-3.5 px-3.5 transition cursor-pointer ${isActive ? 'bg-[var(--secondary)]/60' : 'hover:bg-[var(--secondary)]/40'}`
+          : 'py-2 border-b border-[var(--card-border)] last:border-b-0';
         row.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <span><strong class="font-mono text-[var(--primary)]">${dirBadge(e)}</strong> <strong>${escapeHtml(e.word)}</strong> <span class="text-[var(--muted-foreground)]">(${escapeHtml(e.translit)})</span></span>
@@ -2121,11 +2146,35 @@
           <div class="text-[var(--foreground)] mt-0.5">${escapeHtml(getClueText(e))}</div>
         `;
         const srcType = (e.source && e.source[0] === 'wp') ? 'wikipedia' : (e.source && e.source[0] === 'wk') ? 'wiktionary' : 'nayiri';
-        row.querySelector('a').addEventListener('click', () => {
+        row.querySelector('a').addEventListener('click', (ev) => {
+          ev.stopPropagation();
           trackEvent('source_link_clicked', { source: srcType, dialect: targetPuz.dialect });
         });
-        rev.appendChild(row);
+        if (interactive) {
+          row.addEventListener('click', () => {
+            selDir = e.dir;
+            selR = e.cells[0][0];
+            selC = e.cells[0][1];
+            renderGrid();
+            renderClueBanners();
+            renderDesktopClueLists();
+            renderSolvedReviewPanel();
+          });
+        }
+        container.appendChild(row);
       }
+    }
+
+    function renderSolvedReviewPanel() {
+      const solved = !!(currentPuzzle && prog && prog.solved);
+      $('keyboardWrap').classList.toggle('hidden', solved);
+      $('mobileClueBar').classList.toggle('hidden', solved);
+      $('solvedReviewPanel').classList.toggle('hidden', !solved);
+      if (!solved) return;
+      const entries = [...currentPuzzle.across, ...currentPuzzle.down];
+      $('pageReviewTitle').textContent = L().lblReviewSummary;
+      $('pageReviewCount').textContent = `${entries.length}`;
+      renderWordsReviewInto($('pageWordsReview'), currentPuzzle, true);
     }
 
     function openSolvedModal(preferredMode) {
