@@ -24,7 +24,7 @@
   <meta name="twitter:image" content="https://khach.bar/og-image.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121212'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='20' fill='%23ffffff'%3E%D4%BD%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://khach.bar/apple-touch-icon.png" />
-  <link rel="preload" href="./puzzles.json?v=368" as="fetch" crossorigin />
+  <link rel="preload" href="./puzzles.json?v=369" as="fetch" crossorigin />
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZG8G0FGVZ8"></script>
   <script>
@@ -2014,22 +2014,28 @@
         }
         if (src && src[0] === 'wk') {
           const [, hyTitle, enTitle] = src;
-          if (isEn || !hyTitle) {
+          if (isEn && enTitle) {
+            return {
+              icon: WIKT_ICON,
+              label: 'Wiktionary',
+              url: `https://en.wiktionary.org/wiki/${encodeURIComponent(enTitle)}#Armenian`
+            };
+          }
+          if (hyTitle) {
             return {
               icon: WIKT_ICON,
               label: isEn ? 'Wiktionary' : 'Վիքիբառարան',
-              url: `https://en.wiktionary.org/wiki/${encodeURIComponent(enTitle || hyTitle)}#Armenian`
+              url: `https://hy.wiktionary.org/wiki/${encodeURIComponent(hyTitle)}`
             };
           }
           return {
             icon: WIKT_ICON,
-            label: 'Վիքիբառարան',
-            url: `https://hy.wiktionary.org/wiki/${encodeURIComponent(hyTitle)}`
+            label: isEn ? 'Wiktionary' : 'Վիքիբառարան',
+            url: `https://en.wiktionary.org/wiki/${encodeURIComponent(enTitle)}#Armenian`
           };
         }
-        let q = entry.word.toLowerCase();
-        if (dialect === 'eastern') q = q.replace(/եւ/g, 'և');
-        const langParam = isEn ? 'en' : (dialect === 'western' ? 'hy_LB' : 'hy_AM');
+        const q = entry.word.toLowerCase();
+        const langParam = isEn ? 'en' : 'hy_LB';
         const dtParam = isEn ? 'HY_EN' : 'HY_HY';
         return {
           icon: NAYIRI_ICON,
@@ -2472,7 +2478,7 @@
     async function boot() {
       try {
         hideBanner();
-        const res = await fetch('./puzzles.json?v=368');
+        const res = await fetch('./puzzles.json?v=369');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!data || !data.eastern || !data.western) throw new Error('Invalid puzzle data');
