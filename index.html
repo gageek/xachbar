@@ -520,7 +520,7 @@
               </div>
               <span id="pageReviewCount" class="text-xs font-mono font-semibold text-[var(--muted-foreground)] tabular-nums"></span>
             </div>
-            <div id="pageWordsReview" class="px-3.5 py-1 text-xs divide-y divide-[var(--card-border)]"></div>
+            <div id="pageWordsReview" class="text-xs divide-y divide-[var(--card-border)]"></div>
           </div>
         </div>
       </section>
@@ -2136,7 +2136,7 @@
         const isActive = interactive && activeEntry && activeEntry.dir === e.dir && activeEntry.number === e.number;
         const row = document.createElement('div');
         row.className = interactive
-          ? `py-2.5 -mx-3.5 px-3.5 transition cursor-pointer ${isActive ? 'bg-[var(--secondary)]/60' : 'hover:bg-[var(--secondary)]/40'}`
+          ? `clue-item px-3.5 py-2.5 ${isActive ? 'clue-active' : 'hover:bg-[var(--secondary)]'}`
           : 'py-2 border-b border-[var(--card-border)] last:border-b-0';
         row.innerHTML = `
           <div class="flex items-center justify-between gap-2">
