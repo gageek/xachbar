@@ -60,6 +60,12 @@
       --tangerine-sub: #c2410c;
       --tangerine-badge-bg: #f97316;
       --tangerine-badge-fg: #ffffff;
+      --solved-gold-bg: #fef8eb;
+      --solved-gold-border: rgba(212, 136, 23, 0.42);
+      --solved-gold-fg: #7c4a03;
+      --solved-green-bg: #edf9f2;
+      --solved-green-border: rgba(47, 133, 90, 0.36);
+      --solved-green-fg: #1c5338;
     }
     :root[data-theme="dark"] {
       --background: #121213;
@@ -86,6 +92,12 @@
       --tangerine-sub: #fdba74;
       --tangerine-badge-bg: #fb923c;
       --tangerine-badge-fg: #121213;
+      --solved-gold-bg: #2b2109;
+      --solved-gold-border: rgba(240, 180, 41, 0.42);
+      --solved-gold-fg: #fde68a;
+      --solved-green-bg: #0f291c;
+      --solved-green-border: rgba(72, 187, 120, 0.38);
+      --solved-green-fg: #c6f6d5;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after {
@@ -103,7 +115,7 @@
     #cluesSheetModal.hidden, #statsModal.hidden, #solvedModal.hidden, #helpModal.hidden,
     #pauseOverlay.hidden, #shareModeToggle.hidden, #bothSolvedCallout.hidden,
     #toolsDropdown.hidden, #menuDropdown.hidden, #statusBanner.hidden, #almostCard.hidden,
-    #solvedReviewPanel.hidden, #keyboardWrap.hidden, #mobileClueBar.hidden,
+    #solvedCard.hidden, #solvedReviewPanel.hidden, #keyboardWrap.hidden, #mobileClueBar.hidden,
     #statusBannerAction.hidden, #btnNativeShare.hidden, #btnPlayOtherDialect.hidden { display: none !important; }
     @keyframes almostPop {
       0% { opacity: 0; transform: translateY(-4px); }
@@ -120,6 +132,16 @@
     }
     .almost-card-title { color: var(--tangerine-fg, #7c2d12); }
     .almost-card-sub { color: var(--tangerine-sub, #c2410c); }
+    .solved-card-gold {
+      background: var(--solved-gold-bg, #fef8eb);
+      border-color: var(--solved-gold-border, rgba(212, 136, 23, 0.42));
+      color: var(--solved-gold-fg, #7c4a03);
+    }
+    .solved-card-green {
+      background: var(--solved-green-bg, #edf9f2);
+      border-color: var(--solved-green-border, rgba(47, 133, 90, 0.36));
+      color: var(--solved-green-fg, #1c5338);
+    }
     #crosswordGrid {
       display: grid;
       gap: 1px;
@@ -463,6 +485,17 @@
           </div>
         </div>
 
+        <!-- Post-Solve Slim Card (Option D — Apricot Gold when clean, Emerald when assisted) -->
+        <div id="solvedCard" class="hidden shrink-0 w-full px-2 pt-2 sm:px-0 lg:pt-0 lg:pb-2.5" role="status">
+          <div id="solvedCardInner" class="solved-card-gold rounded-xl border px-3 py-2 shadow-sm flex items-center justify-between gap-2">
+            <span id="solvedCardText" class="inline-flex items-center gap-2 text-xs font-bold min-w-0"></span>
+            <button id="solvedCardShare" type="button" class="shrink-0 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg badge-primary text-[11px] font-semibold leading-none transition hover:opacity-90">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+              <span id="solvedCardShareLbl">Կիսվել</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Centered Full-Width Crossword Grid Container -->
         <div id="gridStage" class="w-full flex flex-col items-center justify-center px-1 py-2 lg:p-0 relative">
           <div id="gridMetaRow" class="hidden lg:flex w-full items-center justify-between gap-2 text-xs leading-none text-[var(--muted-foreground)] mb-1.5">
@@ -709,9 +742,10 @@
         resume: "Շարունակել",
         almostTitle: "Դեռ լուծված չէ",
         almostBody: "Բոլոր վանդակները լրացված են, բայց որոշ տառեր չեն համընկնում։",
-        solvedCleanBanner: (t) => `${starSvg(14, 'var(--gold)')}<span>Անսխալ լուծում՝ ${t}</span>`,
-        solvedBanner: (t) => `${checkSvg(14, 'var(--success)')}<span>Խաչբառը լուծված է՝ ${t}</span>`,
+        solvedCleanBanner: (t) => `${starSvg(15, 'var(--gold)')}<span class="truncate">Անսխալ լուծում · ${t}</span>`,
+        solvedBanner: (t) => `${checkSvg(15, 'var(--success)')}<span class="truncate">Խաչբառը լուծված է · ${t}</span>`,
         shareBtn: "Կիսվել",
+        shareShort: "Կիսվել",
         statsTitle: "Վիճակագրություն",
         stSolved: "Լուծված",
         stStreak: "Շարք",
@@ -802,9 +836,10 @@
         resume: "Resume",
         almostTitle: "Almost there",
         almostBody: "At least one letter needs another look.",
-        solvedCleanBanner: (t) => `${starSvg(14, 'var(--gold)')}<span>Solved cleanly in ${t}!</span>`,
-        solvedBanner: (t) => `${checkSvg(14, 'var(--success)')}<span>Puzzle solved in ${t}!</span>`,
+        solvedCleanBanner: (t) => `${starSvg(15, 'var(--gold)')}<span class="truncate">Solved cleanly · ${t}</span>`,
+        solvedBanner: (t) => `${checkSvg(15, 'var(--success)')}<span class="truncate">Puzzle solved · ${t}</span>`,
         shareBtn: "Share Result",
+        shareShort: "Share",
         statsTitle: "Your Statistics",
         stSolved: "Solved",
         stStreak: "Streak",
@@ -1257,13 +1292,12 @@
       $('helpBody').innerHTML = t.helpHtml;
       $('almostCardTitle').textContent = t.almostTitle;
       $('almostCardBody').textContent = t.almostBody;
+      $('solvedCardShareLbl').textContent = t.shareShort;
 
       if (bannerKind === 'error') {
         $('statusBannerText').textContent = t.loadError;
       } else if (bannerKind === 'solved' && prog) {
-        $('statusBannerText').innerHTML = prog.goldStar
-          ? t.solvedCleanBanner(formatTime(prog.seconds))
-          : t.solvedBanner(formatTime(prog.seconds));
+        showSolvedCard();
       }
     }
 
@@ -1881,16 +1915,12 @@
         renderSolvedReviewPanel();
         hideAlmostCard();
         bannerKind = 'solved';
-        showBanner(
-          prog.goldStar ? t.solvedCleanBanner(formatTime(prog.seconds)) : t.solvedBanner(formatTime(prog.seconds)),
-          true,
-          null,
-          true
-        );
+        showSolvedCard();
         setTimeout(() => openSolvedModal(), 480);
       } else {
         bannerKind = 'almost';
         $('statusBanner').classList.add('hidden');
+        hideSolvedCard();
         showAlmostCard();
       }
     }
@@ -1905,8 +1935,26 @@
       $('almostCard').classList.add('hidden');
     }
 
+    function showSolvedCard() {
+      if (!prog || !prog.solved) { hideSolvedCard(); return; }
+      const t = L();
+      hideAlmostCard();
+      $('statusBanner').classList.add('hidden');
+      const inner = $('solvedCardInner');
+      inner.className = `${prog.goldStar ? 'solved-card-gold' : 'solved-card-green'} rounded-xl border px-3 py-2 shadow-sm flex items-center justify-between gap-2`;
+      $('solvedCardText').innerHTML = prog.goldStar
+        ? t.solvedCleanBanner(formatTime(prog.seconds))
+        : t.solvedBanner(formatTime(prog.seconds));
+      $('solvedCardShareLbl').textContent = t.shareShort;
+      $('solvedCard').classList.remove('hidden');
+    }
+    function hideSolvedCard() {
+      $('solvedCard').classList.add('hidden');
+    }
+
     function showBanner(text, showActionBtn, actionLabel, isHtml = false) {
       hideAlmostCard();
+      hideSolvedCard();
       if (isHtml) $('statusBannerText').innerHTML = text;
       else $('statusBannerText').textContent = text;
       $('statusBannerAction').textContent = actionLabel || L().shareBtn;
@@ -1917,6 +1965,7 @@
       bannerKind = null;
       $('statusBanner').classList.add('hidden');
       hideAlmostCard();
+      hideSolvedCard();
     }
 
     // =========================================================================
@@ -2311,7 +2360,7 @@
       if (prog.solved) {
         stopTimer();
         bannerKind = 'solved';
-        showBanner(prog.goldStar ? t.solvedCleanBanner(formatTime(prog.seconds)) : t.solvedBanner(formatTime(prog.seconds)), true, null, true);
+        showSolvedCard();
       } else {
         hideBanner();
         startTimer();
@@ -2392,6 +2441,9 @@
     $('btnHelp').addEventListener('click', () => { closeDropdowns(); openModal('helpModal'); });
     $('statusBannerAction').addEventListener('click', () => {
       if (bannerKind === 'error') { boot(); return; }
+      if (currentPuzzle) openSolvedModal();
+    });
+    $('solvedCardShare').addEventListener('click', () => {
       if (currentPuzzle) openSolvedModal();
     });
     $('statusBannerClose').addEventListener('click', hideBanner);
