@@ -63,9 +63,12 @@
       --solved-gold-bg: #fef8eb;
       --solved-gold-border: rgba(212, 136, 23, 0.42);
       --solved-gold-fg: #7c4a03;
+      --solved-gold-sub: #a8640b;
+      --solved-gold-badge-fg: #ffffff;
       --solved-green-bg: #edf9f2;
       --solved-green-border: rgba(47, 133, 90, 0.36);
       --solved-green-fg: #1c5338;
+      --solved-green-sub: #276749;
     }
     :root[data-theme="dark"] {
       --background: #121213;
@@ -95,9 +98,12 @@
       --solved-gold-bg: #2b2109;
       --solved-gold-border: rgba(240, 180, 41, 0.42);
       --solved-gold-fg: #fde68a;
+      --solved-gold-sub: #f6c959;
+      --solved-gold-badge-fg: #121213;
       --solved-green-bg: #0f291c;
       --solved-green-border: rgba(72, 187, 120, 0.38);
       --solved-green-fg: #c6f6d5;
+      --solved-green-sub: #68d391;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after {
@@ -137,11 +143,23 @@
       border-color: var(--solved-gold-border, rgba(212, 136, 23, 0.42));
       color: var(--solved-gold-fg, #7c4a03);
     }
+    .solved-card-gold .solved-card-badge,
+    .solved-card-gold .solved-card-btn {
+      background: var(--gold, #d48817);
+      color: var(--solved-gold-badge-fg, #ffffff);
+    }
+    .solved-card-gold .solved-card-sub { color: var(--solved-gold-sub, #a8640b); }
     .solved-card-green {
       background: var(--solved-green-bg, #edf9f2);
       border-color: var(--solved-green-border, rgba(47, 133, 90, 0.36));
       color: var(--solved-green-fg, #1c5338);
     }
+    .solved-card-green .solved-card-badge,
+    .solved-card-green .solved-card-btn {
+      background: var(--success, #2f855a);
+      color: #ffffff;
+    }
+    .solved-card-green .solved-card-sub { color: var(--solved-green-sub, #276749); }
     #crosswordGrid {
       display: grid;
       gap: 1px;
@@ -485,11 +503,17 @@
           </div>
         </div>
 
-        <!-- Post-Solve Slim Card (Option D — Apricot Gold when clean, Emerald when assisted) -->
+        <!-- Post-Solve Badge Card (Apricot Gold when clean, Emerald when assisted) -->
         <div id="solvedCard" class="hidden shrink-0 w-full px-2 pt-2 sm:px-0 lg:pt-0 lg:pb-2.5" role="status">
-          <div id="solvedCardInner" class="solved-card-gold rounded-xl border px-3 py-2 shadow-sm flex items-center justify-between gap-2">
-            <span id="solvedCardText" class="inline-flex items-center gap-2 text-xs font-bold min-w-0"></span>
-            <button id="solvedCardShare" type="button" class="shrink-0 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg badge-primary text-[11px] font-semibold leading-none transition hover:opacity-90">
+          <div id="solvedCardInner" class="solved-card-gold rounded-xl border px-3 py-2.5 shadow-sm flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="solvedCardBadge" class="solved-card-badge w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0" aria-hidden="true"></div>
+              <div class="leading-tight min-w-0">
+                <div id="solvedCardTitle" class="text-xs font-bold">Անսխալ լուծում</div>
+                <div id="solvedCardSub" class="solved-card-sub text-[11px] font-medium mt-0.5"></div>
+              </div>
+            </div>
+            <button id="solvedCardShare" type="button" class="solved-card-btn shrink-0 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11px] font-semibold leading-none transition hover:opacity-90">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
               <span id="solvedCardShareLbl">Կիսվել</span>
             </button>
@@ -742,8 +766,10 @@
         resume: "Շարունակել",
         almostTitle: "Դեռ լուծված չէ",
         almostBody: "Բոլոր վանդակները լրացված են, բայց որոշ տառեր չեն համընկնում։",
-        solvedCleanBanner: (t) => `${starSvg(15, 'var(--gold)')}<span class="truncate">Անսխալ լուծում · ${t}</span>`,
-        solvedBanner: (t) => `${checkSvg(15, 'var(--success)')}<span class="truncate">Խաչբառը լուծված է · ${t}</span>`,
+        solvedCardCleanHead: "Անսխալ լուծում",
+        solvedCardCleanSub: (t) => `Լուծված է ${t}-ում · Ոսկե աստղ`,
+        solvedCardAssistHead: "Խաչբառը լուծված է",
+        solvedCardAssistSub: (t) => `Լուծված է ${t}-ում`,
         shareBtn: "Կիսվել",
         shareShort: "Կիսվել",
         statsTitle: "Վիճակագրություն",
@@ -836,8 +862,10 @@
         resume: "Resume",
         almostTitle: "Almost there",
         almostBody: "At least one letter needs another look.",
-        solvedCleanBanner: (t) => `${starSvg(15, 'var(--gold)')}<span class="truncate">Solved cleanly · ${t}</span>`,
-        solvedBanner: (t) => `${checkSvg(15, 'var(--success)')}<span class="truncate">Puzzle solved · ${t}</span>`,
+        solvedCardCleanHead: "Solved cleanly",
+        solvedCardCleanSub: (t) => `Finished in ${t} · Gold Star`,
+        solvedCardAssistHead: "Puzzle solved",
+        solvedCardAssistSub: (t) => `Finished in ${t}`,
         shareBtn: "Share Result",
         shareShort: "Share",
         statsTitle: "Your Statistics",
@@ -1941,10 +1969,14 @@
       hideAlmostCard();
       $('statusBanner').classList.add('hidden');
       const inner = $('solvedCardInner');
-      inner.className = `${prog.goldStar ? 'solved-card-gold' : 'solved-card-green'} rounded-xl border px-3 py-2 shadow-sm flex items-center justify-between gap-2`;
-      $('solvedCardText').innerHTML = prog.goldStar
-        ? t.solvedCleanBanner(formatTime(prog.seconds))
-        : t.solvedBanner(formatTime(prog.seconds));
+      inner.className = `${prog.goldStar ? 'solved-card-gold' : 'solved-card-green'} rounded-xl border px-3 py-2.5 shadow-sm flex items-center justify-between gap-2.5`;
+      $('solvedCardBadge').innerHTML = prog.goldStar
+        ? starSvg(14, 'currentColor')
+        : checkSvg(14, 'currentColor');
+      $('solvedCardTitle').textContent = prog.goldStar ? t.solvedCardCleanHead : t.solvedCardAssistHead;
+      $('solvedCardSub').textContent = prog.goldStar
+        ? t.solvedCardCleanSub(formatTime(prog.seconds))
+        : t.solvedCardAssistSub(formatTime(prog.seconds));
       $('solvedCardShareLbl').textContent = t.shareShort;
       $('solvedCard').classList.remove('hidden');
     }
