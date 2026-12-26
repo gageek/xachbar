@@ -58,17 +58,20 @@
       --tangerine-border: #fb923c;
       --tangerine-fg: #7c2d12;
       --tangerine-sub: #c2410c;
-      --tangerine-badge-bg: #f97316;
-      --tangerine-badge-fg: #ffffff;
+      --tangerine-tint: rgba(249, 115, 22, 0.16);
+      --tangerine-icon: #f97316;
       --solved-gold-bg: #fef8eb;
       --solved-gold-border: rgba(212, 136, 23, 0.42);
       --solved-gold-fg: #7c4a03;
       --solved-gold-sub: #a8640b;
+      --solved-gold-tint: rgba(212, 136, 23, 0.16);
       --solved-gold-badge-fg: #ffffff;
       --solved-green-bg: #edf9f2;
       --solved-green-border: rgba(47, 133, 90, 0.36);
       --solved-green-fg: #1c5338;
       --solved-green-sub: #276749;
+      --solved-green-tint: rgba(47, 133, 90, 0.15);
+      --solved-green-btn-fg: #ffffff;
     }
     :root[data-theme="dark"] {
       --background: #121213;
@@ -93,17 +96,20 @@
       --tangerine-border: #f97316;
       --tangerine-fg: #ffedd5;
       --tangerine-sub: #fdba74;
-      --tangerine-badge-bg: #fb923c;
-      --tangerine-badge-fg: #121213;
+      --tangerine-tint: rgba(251, 146, 60, 0.20);
+      --tangerine-icon: #fb923c;
       --solved-gold-bg: #2b2109;
       --solved-gold-border: rgba(240, 180, 41, 0.42);
       --solved-gold-fg: #fde68a;
       --solved-gold-sub: #f6c959;
+      --solved-gold-tint: rgba(240, 180, 41, 0.18);
       --solved-gold-badge-fg: #121213;
       --solved-green-bg: #0f291c;
       --solved-green-border: rgba(72, 187, 120, 0.38);
       --solved-green-fg: #c6f6d5;
       --solved-green-sub: #68d391;
+      --solved-green-tint: rgba(72, 187, 120, 0.18);
+      --solved-green-btn-fg: #0b1f14;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after {
@@ -133,8 +139,8 @@
       animation: almostPop 180ms ease-out;
     }
     .almost-card-badge {
-      background: var(--tangerine-badge-bg, #f97316);
-      color: var(--tangerine-badge-fg, #ffffff);
+      background: var(--tangerine-tint, rgba(249, 115, 22, 0.16));
+      color: var(--tangerine-icon, #f97316);
     }
     .almost-card-title { color: var(--tangerine-fg, #7c2d12); }
     .almost-card-sub { color: var(--tangerine-sub, #c2410c); }
@@ -143,7 +149,10 @@
       border-color: var(--solved-gold-border, rgba(212, 136, 23, 0.42));
       color: var(--solved-gold-fg, #7c4a03);
     }
-    .solved-card-gold .solved-card-badge,
+    .solved-card-gold .solved-card-badge {
+      background: var(--solved-gold-tint, rgba(212, 136, 23, 0.16));
+      color: var(--gold, #d48817);
+    }
     .solved-card-gold .solved-card-btn {
       background: var(--gold, #d48817);
       color: var(--solved-gold-badge-fg, #ffffff);
@@ -154,10 +163,13 @@
       border-color: var(--solved-green-border, rgba(47, 133, 90, 0.36));
       color: var(--solved-green-fg, #1c5338);
     }
-    .solved-card-green .solved-card-badge,
+    .solved-card-green .solved-card-badge {
+      background: var(--solved-green-tint, rgba(47, 133, 90, 0.15));
+      color: var(--success, #2f855a);
+    }
     .solved-card-green .solved-card-btn {
       background: var(--success, #2f855a);
-      color: #ffffff;
+      color: var(--solved-green-btn-fg, #ffffff);
     }
     .solved-card-green .solved-card-sub { color: var(--solved-green-sub, #276749); }
     #crosswordGrid {
@@ -491,8 +503,8 @@
         <div id="almostCard" class="hidden shrink-0 w-full px-2 pt-2 sm:px-0 lg:pt-0 lg:pb-2.5" role="status" aria-live="polite">
           <div class="almost-card-inner rounded-xl border px-3 py-2.5 shadow-sm flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="almost-card-badge w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <div class="almost-card-badge w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               </div>
               <div class="leading-tight min-w-0">
                 <div id="almostCardTitle" class="almost-card-title text-xs font-bold">Դեռ լուծված չէ</div>
@@ -507,7 +519,7 @@
         <div id="solvedCard" class="hidden shrink-0 w-full px-2 pt-2 sm:px-0 lg:pt-0 lg:pb-2.5" role="status">
           <div id="solvedCardInner" class="solved-card-gold rounded-xl border px-3 py-2.5 shadow-sm flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div id="solvedCardBadge" class="solved-card-badge w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0" aria-hidden="true"></div>
+              <div id="solvedCardBadge" class="solved-card-badge w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0" aria-hidden="true"></div>
               <div class="leading-tight min-w-0">
                 <div id="solvedCardTitle" class="text-xs font-bold">Անսխալ լուծում</div>
                 <div id="solvedCardSub" class="solved-card-sub text-[11px] font-medium mt-0.5"></div>
@@ -1971,8 +1983,8 @@
       const inner = $('solvedCardInner');
       inner.className = `${prog.goldStar ? 'solved-card-gold' : 'solved-card-green'} rounded-xl border px-3 py-2.5 shadow-sm flex items-center justify-between gap-2.5`;
       $('solvedCardBadge').innerHTML = prog.goldStar
-        ? starSvg(14, 'currentColor')
-        : checkSvg(14, 'currentColor');
+        ? starSvg(16, 'var(--gold)')
+        : checkSvg(16, 'var(--success)');
       $('solvedCardTitle').textContent = prog.goldStar ? t.solvedCardCleanHead : t.solvedCardAssistHead;
       $('solvedCardSub').textContent = prog.goldStar
         ? t.solvedCardCleanSub(formatTime(prog.seconds))
